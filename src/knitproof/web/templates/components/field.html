@@ -1,0 +1,31 @@
+{# Champ (Figma : Champ). Nom toujours visible, aide au-dessus, erreur dessous, tous deux lus avec le champ. #}
+{% macro _described_by(name, help, error) %}
+{% if help or error %} aria-describedby="{% if help %}{{ name }}-help{% endif %}{% if help and error %} {% endif %}{% if error %}{{ name }}-error{% endif %}"{% endif %}
+{% if error %} aria-invalid="true"{% endif %}
+{% endmacro %}
+
+{% macro _frame(name, label, help, error) %}
+<div class="field{% if error %} field--error{% endif %}">
+  <label class="field__label" for="{{ name }}">{{ label }}</label>
+  {% if help %}<p class="field__help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+  {{ caller() }}
+  {% if error %}<p class="field__error" id="{{ name }}-error">{{ error }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro number_field(name, label, value, unit=none, help=none, error=none) %}
+{% call _frame(name, label ~ (" (" ~ unit ~ ")" if unit else ""), help, error) %}
+  <input class="field__input" id="{{ name }}" name="{{ name }}" type="text" inputmode="decimal" autocomplete="off" value="{{ value }}"{{ _described_by(name, help, error) }}>
+{% endcall %}
+{% endmacro %}
+
+{% macro select_field(name, label, options, value, placeholder=none, help=none, error=none) %}
+{% call _frame(name, label, help, error) %}
+  <select class="field__input field__input--select" id="{{ name }}" name="{{ name }}"{{ _described_by(name, help, error) }}>
+    {% if placeholder %}<option value="">{{ placeholder }}</option>{% endif %}
+    {% for option in options %}
+    <option value="{{ option.value }}"{% if option.height %} data-height="{{ option.height }}"{% endif %}{% if option.value == value %} selected{% endif %}>{{ option.label }}</option>
+    {% endfor %}
+  </select>
+{% endcall %}
+{% endmacro %}

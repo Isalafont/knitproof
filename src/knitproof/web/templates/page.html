@@ -1,0 +1,18 @@
+{% from "components/logo.html" import logo %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} — knitproof</title>
+  <meta name="description" content="Calculez les mailles et les étapes de votre bonnet, avec l’origine de chaque chiffre.">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">{{ logo() }}</header>
+  <main class="page">
+{% block content %}{% endblock %}
+  </main>
+</body>
+</html>

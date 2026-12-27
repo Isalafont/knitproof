@@ -1,0 +1,38 @@
+{% extends "page.html" %}
+{% from "components/button.html" import button %}
+{% from "components/callout.html" import doubt %}
+{% from "components/cast_on.html" import cast_on %}
+{% from "components/disclosure.html" import disclosure %}
+{% from "components/origin_line.html" import origin_line %}
+{% from "components/step.html" import step %}
+{% block title %}{{ view.title }}{% endblock %}
+{% block content %}
+<h1>{{ view.title }}</h1>
+<p class="intro">{{ view.subtitle }}</p>
+<form class="form" method="post" action="/">
+  {% for name, value in answers %}
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  {% endfor %}
+  {{ cast_on(view.cast_on, view.finished, view.verified) }}
+  {% for callout in view.callouts %}{{ doubt(callout) }}{% endfor %}
+  {% if view.steps %}
+  <section class="card" aria-labelledby="etapes">
+    <h2 id="etapes">Les étapes</h2>
+    <ol class="steps">
+      {% for content in view.steps %}{{ step(content) }}{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+  {% call disclosure("D’où viennent les chiffres") %}
+    <dl class="origins">
+      {% for line in view.origins %}{{ origin_line(line) }}{% endfor %}
+    </dl>
+    {% if view.references %}<p class="note">{{ view.references }}</p>{% endif %}
+    <h3>Le calcul du montage</h3>
+    <ul class="calculation">
+      {% for line in view.calculation %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  {% endcall %}
+  {{ button("Modifier mes réponses", "secondary") }}
+</form>
+{% endblock %}

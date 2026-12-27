@@ -1,0 +1,9 @@
+{# Étape (Figma : Étape). Le doute se lit dans l’étape qu’il concerne. #}
+{% from "components/callout.html" import doubt %}
+{% macro step(content) %}
+<li class="step">
+  <h3 class="step__title">{{ content.title }}</h3>
+  <p>{{ content.text }}</p>
+  {% for callout in content.callouts %}{{ doubt(callout) }}{% endfor %}
+</li>
+{% endmacro %}

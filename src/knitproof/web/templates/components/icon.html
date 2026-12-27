@@ -1,0 +1,15 @@
+{# Icônes décoratives : le texte voisin dit toujours la même chose. #}
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+{% if name == "check" %}<path d="M3 8.5 6.5 12 13 4.5"/>
+{% elif name == "doubt" %}<path d="M8 2 15 14H1Z"/><path d="M8 6.5v3M8 11.7v.1"/>
+{% elif name == "error" %}<circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.1"/>
+{% elif name == "chevron" %}<path d="m4 6 4 4 4-4"/>
+{% elif name == "measurement" %}<path d="M1.5 5h13v6h-13zM5 5v2.5M8 5v3.5M11 5v2.5"/>
+{% elif name == "swatch" %}<path d="M2.5 2.5h11v11h-11z"/>
+{% elif name == "reference" %}<path d="M3 2.5h10v11H3zM6 2.5v11"/>
+{% elif name == "proposed" %}<path d="M8 2v12M2 8h12"/>
+{% elif name == "choice" %}<path d="m8 1.5 6.5 6.5L8 14.5 1.5 8z"/>
+{% endif %}
+</svg>
+{% endmacro %}

@@ -1,0 +1,8 @@
+{# Ligne d’origine (Figma : Ligne d’origine). Une valeur et d’où elle vient. #}
+{% from "components/pill.html" import pill %}
+{% macro origin_line(line) %}
+<div class="origin-line">
+  <dt>{{ line.label }}</dt>
+  <dd><span class="origin-line__value">{{ line.value }}</span>{{ pill(line.origin.value) }}</dd>
+</div>
+{% endmacro %}

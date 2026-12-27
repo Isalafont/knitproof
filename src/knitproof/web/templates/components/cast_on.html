@@ -1,0 +1,9 @@
+{# Montage (Figma : Montage). Le chiffre attendu en premier. #}
+{% from "components/icon.html" import icon %}
+{% macro cast_on(stitches, finished, verified) %}
+<section class="cast-on" aria-labelledby="montage">
+  {% if verified %}<p class="cast-on__verified">{{ icon("check") }}Calcul vérifié</p>{% endif %}
+  <h2 class="cast-on__stitches" id="montage">Montez {{ stitches }} mailles</h2>
+  <p>{{ finished }}</p>
+</section>
+{% endmacro %}
