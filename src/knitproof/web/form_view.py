@@ -56,7 +56,7 @@ def form_view(answers: BeanieAnswers, problems: Sequence[AnswerProblem] = ()) ->
     shown = with_proposed_height(answers)
     choices = beanie_choices()
     size = next((option for option in choices.sizes if option.id == shown.size), None)
-    changed = not keeps_proposed_model(shown) or bool(shown.rows)
+    changed = not keeps_proposed_model(shown)
     return FormView(
         answers=shown,
         problems=tuple(problems),

@@ -68,6 +68,7 @@ def test_the_example_of_the_mockup() -> None:
         "Bord : 10 cm de côtes 2/2",
         "Une fois replié, il fera 5 cm.",
         "Corps : jusqu’à 20,9 cm",
+        "En jersey, mesuré depuis le montage, revers déplié.",
         "Calotte : environ 17 rangs",
         "Dont 10 rangs de diminutions, jusqu’à 10 mailles.",
         "Passer le fil dans les 10 mailles restantes et serrer.",
@@ -91,6 +92,7 @@ def test_the_example_of_the_mockup() -> None:
         "Serrage, à vérifier 2,4 cm de moins Proposé",
         "Bord replié 5 cm Proposé",
         "Côtes 2/2 multiple de 4 Proposé",
+        "Type d’aiguilles double pointe Proposé",
     ],
 )
 def test_each_figure_says_where_it_comes_from(line: str) -> None:
@@ -121,7 +123,10 @@ def test_a_thick_yarn_gets_its_cast_on_and_the_question() -> None:
 
 
 def test_an_unwashed_swatch_asks_to_wash_it() -> None:
-    assert "Échantillon pas encore lavé" in _beanie(washed="no")
+    text = _beanie(washed="no")
+
+    assert "Échantillon pas encore lavé" in text
+    assert "Échantillon pas lavé 20 m / 10 cm" in text
 
 
 def test_a_brim_too_high_for_the_height_is_explained() -> None:
@@ -132,7 +137,24 @@ def test_a_brim_too_high_for_the_height_is_explained() -> None:
 
 
 def test_too_few_stitches_are_explained() -> None:
-    assert "Trop peu de mailles" in _beanie(head="10")
+    text = _beanie(head="10")
+
+    assert "Trop peu de mailles" in text
+    assert "Calcul vérifié" not in text
+
+
+def test_too_few_stitches_are_explained_before_asking_for_the_rows() -> None:
+    text = _beanie(stitches="3")
+
+    assert "Trop peu de mailles" in text
+    assert "Il manque vos rangs" not in text
+    assert "Calcul vérifié" not in text
+
+
+def test_a_file_in_place_of_an_answer_leads_back_to_the_form() -> None:
+    page = client.post("/bonnet", files={"head": b"x"}, follow_redirects=False)
+
+    assert (page.status_code, page.headers["location"]) == (303, "/")
 
 
 def test_straight_needles_speak_of_seams_and_purl_rows() -> None:
@@ -142,6 +164,37 @@ def test_straight_needles_speak_of_seams_and_purl_rows() -> None:
     assert "Finissez par un rang envers." in text
     assert "Coudre le côté." in text
     assert "92 + 2 de lisière = 94 m" in text
+
+
+def test_a_beanie_without_a_folded_brim() -> None:
+    text = _beanie(folded="")
+
+    assert "Votre bonnet Enfant" in text
+    assert "Bord : 5 cm de côtes 2/2 Sans revers." in text
+    assert "Bord 5 cm Votre choix" in text
+    assert "revers déplié" not in text
+
+
+def test_a_loved_beanie_larger_than_the_head() -> None:
+    text = _beanie(fit="loved", loved="52")
+
+    assert "Tour fini : 52 cm, pour une tête de 48 cm." in text
+    assert "Serrage 4 cm de plus Votre mesure" in text
+    assert "48 + 4 = 52 cm visés" in text
+
+
+def test_a_finished_width_far_from_the_target_is_said() -> None:
+    text = _beanie(head="40", stitches="10")
+
+    assert "Tour fini : 36 cm, pour 38 cm visés." in text
+    assert "comme prévu" not in text
+
+
+def test_the_written_calculation_is_exact() -> None:
+    text = _beanie(head="48,5")
+
+    assert "48,5 \N{MINUS SIGN} 2,425 = 46,075 cm visés" in text
+    assert "46,075 \N{MULTIPLICATION SIGN} 20 / 10 = 92,15 m" in text
 
 
 def test_a_circular_needle_warns_about_the_crown() -> None:

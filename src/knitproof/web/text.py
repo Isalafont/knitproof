@@ -18,6 +18,13 @@ NEEDLE_KIND_LABELS: dict[NeedleKind, str] = {
 }
 
 
+NEEDLE_KIND_NAMES: dict[NeedleKind, str] = {
+    NeedleKind.DOUBLE_POINTED: "double pointe",
+    NeedleKind.CIRCULAR: "circulaire",
+    NeedleKind.STRAIGHT: "droites",
+}
+
+
 def rounded(value: Decimal, places: int = 1) -> str:
     """Un nombre à la virgule, sans zéro inutile."""
     step = Decimal(1).scaleb(-places)

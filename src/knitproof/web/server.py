@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Form, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -35,6 +36,12 @@ _templates = Jinja2Templates(
         lstrip_blocks=True,
     )
 )
+
+
+@app.exception_handler(RequestValidationError)
+def unreadable_form(_request: Request, _error: RequestValidationError) -> RedirectResponse:
+    """Un envoi qui ne vient pas de la page (un fichier, par exemple) : retour au formulaire."""
+    return RedirectResponse("/", status_code=303)
 
 
 @app.get("/")

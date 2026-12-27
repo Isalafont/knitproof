@@ -4,7 +4,6 @@ Aucun nombre n’est calculé ici : chacun vient de `app`, et cette page l’éc
 """
 
 from decimal import Decimal
-from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
 
@@ -13,7 +12,16 @@ from knitproof.domain.beanie import BeaniePlan
 from knitproof.domain.cast_on import CastOnResult
 from knitproof.domain.needle import NeedleKind
 from knitproof.domain.notice import NoticeCode
-from knitproof.web.text import EDGE_LABELS, MINUS, NBSP, TIMES, cm, equals, rounded
+from knitproof.web.text import (
+    EDGE_LABELS,
+    MINUS,
+    NBSP,
+    NEEDLE_KIND_NAMES,
+    TIMES,
+    cm,
+    equals,
+    rounded,
+)
 
 
 class Callout(BaseModel):
@@ -58,33 +66,25 @@ class ResultView(BaseModel):
     calculation: tuple[str, ...]
 
 
-class _Blocker(StrEnum):
-    """Les refus du calcul que l’écran explique : la calotte ou le corps ne tient pas."""
-
-    BODY_TOO_SHORT = NoticeCode.BODY_TOO_SHORT
-    CROWN_TOO_SMALL = NoticeCode.CROWN_TOO_SMALL
-
-
-_BLOCKERS: dict[str, Callout] = {
-    _Blocker.BODY_TOO_SHORT: Callout(
-        title="Bonnet trop court",
-        text=(
-            "Avec cette hauteur et ce bord, il ne reste aucun rang pour le corps. "
-            "Choisissez un bonnet plus haut ou un bord plus court."
-        ),
-        button="Changer la hauteur",
-        field=FormField.HEIGHT,
+_BODY_TOO_SHORT = Callout(
+    title="Bonnet trop court",
+    text=(
+        "Avec cette hauteur et ce bord, il ne reste aucun rang pour le corps. "
+        "Choisissez un bonnet plus haut ou un bord plus court."
     ),
-    _Blocker.CROWN_TOO_SMALL: Callout(
-        title="Trop peu de mailles",
-        text=(
-            "knitproof ne sait pas former le haut du bonnet avec si peu de mailles. "
-            "Vérifiez le tour de tête et les mailles pour 10 cm."
-        ),
-        button="Vérifier mes réponses",
-        field=FormField.HEAD,
+    button="Changer la hauteur",
+    field=FormField.HEIGHT,
+)
+
+_TOO_FEW_STITCHES = Callout(
+    title="Trop peu de mailles",
+    text=(
+        "knitproof ne sait pas former le haut du bonnet avec si peu de mailles. "
+        "Vérifiez le tour de tête, les mailles pour 10 cm et le serrage choisi."
     ),
-}
+    button="Vérifier mes réponses",
+    field=FormField.HEAD,
+)
 
 _ROWS_MISSING = Callout(
     title="Il manque vos rangs",
@@ -107,7 +107,7 @@ _SMALLER_ROUNDS = Callout(
     title="Le tricot se tend ?",
     text=(
         "Quand il reste trop peu de mailles pour votre aiguille circulaire, passez au magic loop "
-        "(câble de 80 cm ou plus) ou aux aiguilles double pointe."
+        "ou aux aiguilles double pointe."
     ),
 )
 
@@ -128,9 +128,12 @@ def result_view(found: CalculatedBeanie) -> ResultView:
     if cast_on is None:
         raise ValueError("l’écran demande toujours un échantillon : le montage est attendu")
     plan = found.calc.report.result
-    blockers = tuple(
-        _BLOCKERS[entry.code] for entry in found.calc.report.entries if entry.code in _BLOCKERS
-    )
+    codes = {entry.code for entry in found.calc.report.entries}
+    blockers: tuple[Callout, ...] = ()
+    if not found.enough_stitches:
+        blockers = (_TOO_FEW_STITCHES,)
+    elif NoticeCode.BODY_TOO_SHORT in codes:
+        blockers = (_BODY_TOO_SHORT,)
     missing_rows = () if plan is not None or blockers else (_ROWS_MISSING,)
     unwashed = () if found.washed else (_UNWASHED,)
     return ResultView(
@@ -149,6 +152,8 @@ def result_view(found: CalculatedBeanie) -> ResultView:
 
 def _finished(found: CalculatedBeanie, cast_on: CastOnResult) -> str:
     width = f"Tour fini : {cm(cast_on.finished_cm)}"
+    if not found.close_to_target:
+        return f"{width}, pour {cm(cast_on.target.in_cm)} visés."
     tighter = cast_on.finished_cm < found.head_cm.value
     if found.reduction_cm.origin is ValueOrigin.PROPOSED and tighter:
         return f"{width}, un peu plus serré que la tête, comme prévu."
@@ -159,6 +164,7 @@ def _steps(found: CalculatedBeanie, plan: BeaniePlan) -> tuple[Step, ...]:
     flat = found.calc.flat is not None
     edge = EDGE_LABELS[found.edge]
     remaining = found.closing_stitches
+    unfolded = ", revers déplié" if found.folded else ""
     last_row = " Finissez par un rang envers." if flat else ""
     closing = f"Passer le fil dans les {remaining} mailles restantes et serrer."
     return (
@@ -178,7 +184,7 @@ def _steps(found: CalculatedBeanie, plan: BeaniePlan) -> tuple[Step, ...]:
         ),
         Step(
             title=f"Corps : jusqu’à {cm(plan.body_end_cm)}",
-            text=f"En jersey, mesuré depuis le montage.{last_row}",
+            text=f"En jersey, mesuré depuis le montage{unfolded}.{last_row}",
         ),
         Step(
             title=f"Calotte : environ {len(plan.crown.rounds)} rangs",
@@ -233,6 +239,11 @@ def _origins(found: CalculatedBeanie) -> tuple[OriginLine, ...]:
         _line("Serrage", _reduction(found.reduction_cm.value), found.reduction_cm),
         _line(brim, cm(found.brim_cm.value), found.brim_cm),
         _line(f"Côtes {EDGE_LABELS[found.edge]}", multiple, found.stitch_multiple),
+        OriginLine(
+            label="Type d’aiguilles",
+            value=NEEDLE_KIND_NAMES[found.needle.kind],
+            origin=found.needle_kind_origin,
+        ),
     ]
     return tuple(lines)
 
@@ -268,11 +279,12 @@ def _references(found: CalculatedBeanie) -> str:
 def _calculation(found: CalculatedBeanie, cast_on: CastOnResult) -> tuple[str, ...]:
     head = rounded(found.head_cm.value)
     reduction = found.reduction_cm.value
+    # Tête et serrage : trois décimales au plus, donc écrits exactement.
     sign = MINUS if reduction >= 0 else "+"
-    target = rounded(cast_on.target.in_cm, 2)
+    target = rounded(cast_on.target.in_cm, 3)
     gauge = rounded(found.stitches_per_10_cm.value)
     lines = [
-        f"{head} {sign} {rounded(abs(reduction), 2)} {equals(cast_on.target.in_cm)} cm visés",
+        f"{head} {sign} {rounded(abs(reduction), 3)} = {target} cm visés",
         f"{target} {TIMES} {gauge} / 10 {equals(cast_on.raw_stitches)} m",
         f"multiple de {found.stitch_multiple.value} : {cast_on.stitches} m",
         f"{cast_on.stitches} {TIMES} 10 / {gauge} {equals(cast_on.finished_cm)} cm finis",

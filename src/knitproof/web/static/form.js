@@ -35,7 +35,8 @@ function openTarget() {
 }
 
 size.addEventListener("change", followSize);
-model.addEventListener("input", () => {
+model.addEventListener("input", (event) => {
+  if (event.target.id === "rows") return;
   summary.textContent = "Vous avez changé le modèle proposé.";
 });
 window.addEventListener("hashchange", openTarget);

@@ -12,6 +12,7 @@ from functools import lru_cache
 
 from pydantic import BaseModel, ConfigDict
 
+from knitproof.app.baseline_judge import TOLERANCE_CM
 from knitproof.app.beanie import BeanieCalc, calc_request
 from knitproof.app.beanie_reading import EDGE_MULTIPLES, ReadEdge
 from knitproof.app.beanie_request import (
@@ -24,6 +25,7 @@ from knitproof.app.beanie_request import (
     RequestSwatchMeasurement,
     RowsSource,
 )
+from knitproof.domain.construction import CrownRule
 from knitproof.domain.ease import BaseEase, EaseOutcome, EaseSource, EaseUnit, EdgeStitch, Fit
 from knitproof.domain.measure import EXACT, Length, LengthUnit, SwatchMeasurement
 from knitproof.domain.needle import (
@@ -54,6 +56,10 @@ SIZE_LABELS: Mapping[str, str] = {
 }
 
 EDGES: Mapping[str, EdgeStitch] = {"2/2": EdgeStitch.RIB_2X2, "1/1": EdgeStitch.RIB_1X1}
+
+# Au-delà, le multiple de mailles a trop écarté le tour fini du tour visé pour le dire « comme
+# prévu » : la même tolérance que l’évaluation (ADR 0035).
+_CLOSE_CM = TOLERANCE_CM
 
 _GAUGE_WIDTH = Length(value=Decimal(10), unit=LengthUnit.CM)
 _ONE_DECIMAL = re.compile(r"[0-9]{1,2}(?:[.,][0-9])?")
@@ -172,6 +178,7 @@ class CalculatedBeanie(BaseModel):
     folded: bool
     edge: EdgeStitch
     needle: Needle
+    needle_kind_origin: ValueOrigin
     head_cm: TracedValue
     stitches_per_10_cm: TracedValue
     height_cm: TracedValue
@@ -179,7 +186,16 @@ class CalculatedBeanie(BaseModel):
     reduction_cm: TracedValue
     brim_cm: TracedValue
     stitch_multiple: TracedValue
+    enough_stitches: bool
     calc: BeanieCalc
+
+    @property
+    def close_to_target(self) -> bool:
+        """Vrai si le tour fini suit le tour visé, au multiple de mailles près."""
+        cast_on = self.calc.cast_on
+        if cast_on is None:
+            return False
+        return abs(EXACT.subtract(cast_on.finished_cm, cast_on.target.in_cm)) <= _CLOSE_CM
 
     @property
     def closing_stitches(self) -> int | None:
@@ -362,12 +378,14 @@ def calculate_beanie(answers: BeanieAnswers) -> CalculatedBeanie | tuple[AnswerP
         folded_brim=folded,
         worked=KnittingMethod.FLAT if kind is NeedleKind.STRAIGHT else KnittingMethod.ROUND,
     )
+    calc = calc_request(request, _library())
     return CalculatedBeanie(
         size=size,
         washed=washed,
         folded=folded,
         edge=edge,
         needle=needle,
+        needle_kind_origin=_kept(kind is choices.proposal.needle_kind),
         head_cm=TracedValue(value=head, origin=ValueOrigin.MEASUREMENT),
         stitches_per_10_cm=TracedValue(value=stitches, origin=ValueOrigin.SWATCH),
         height_cm=height.traced,
@@ -381,7 +399,8 @@ def calculate_beanie(answers: BeanieAnswers) -> CalculatedBeanie | tuple[AnswerP
         stitch_multiple=TracedValue(
             value=Decimal(multiple), origin=_kept(edge is choices.proposal.edge)
         ),
-        calc=calc_request(request, _library()),
+        enough_stitches=_enough_stitches(calc),
+        calc=calc,
     )
 
 
@@ -548,6 +567,12 @@ def _traced_rows(gauge: RequestSwatchMeasurement) -> TracedValue | None:
         to_verify=source.to_verify,
         reference=source.reference,
     )
+
+
+def _enough_stitches(calc: BeanieCalc) -> bool:
+    """Le minimum de la calotte (ADR 0019, règle 8), contrôlé même quand les rangs manquent."""
+    [rule] = _library().entries_of(CrownRule)
+    return calc.cast_on is not None and calc.cast_on.stitches >= rule.min_cast_on
 
 
 def _entered(value: Decimal, provenance: Origin) -> EnteredLength:
