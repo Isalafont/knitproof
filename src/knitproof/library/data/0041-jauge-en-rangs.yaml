@@ -1,0 +1,16 @@
+schema_version: 1
+decided_in: docs/adr/0041-ecran-de-calcul-en-html-pour-la-v1.md
+entries:
+  - id: drops-49-25-jersey
+    rows: "30"
+    height:
+      value: "10"
+      unit: cm
+    min_stitches_per_10_cm: "20"
+    max_stitches_per_10_cm: "24"
+    status: to_verify
+    source:
+      kind: reference_measurement
+      reference: "DROPS Children 49-25"
+      read_on: 2026-11-12
+      location: "https://www.garnstudio.com/pattern.php?id=12325&cid=8 ; échantillon 22 m × 30 rangs en jersey ; plage de 20 à 24 m : décision d’Isabelle, 27/12/2026 (ADR 0041)"
