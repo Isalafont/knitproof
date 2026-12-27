@@ -492,3 +492,70 @@ def test_the_odd_crown_question_is_shown_without_a_code(
 
     assert "QUESTION" in out
     assert "Code :" not in out
+
+
+def test_each_part_shows_its_height_in_cm(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, out, _ = _run(tmp_path, _data(), capsys)
+
+    assert "10 cm tricotés, rangs estimés d’après DROPS Children 49-25" in out
+    assert ("jusqu’à 19,3 cm depuis le montage, rangs estimés d’après DROPS Children 49-25") in out
+    assert "environ 5,7 cm" in out
+
+
+def test_rows_measured_by_the_person_are_not_marked_as_estimated(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _data()
+    for key in ("before_blocking", "after_blocking"):
+        del _swatch(data)[key]["rows_source"]  # type: ignore[attr-defined]
+
+    _, out, _ = _run(tmp_path, data, capsys)
+
+    assert "10 cm tricotés\n" in out
+    assert "jusqu’à 19,3 cm depuis le montage\n" in out
+    assert "estimés" not in out
+
+
+def test_rows_from_the_label_are_marked_as_estimated(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _data()
+    del data["swatch"], data["proposed_cast_on"]
+    width = {"value": "10", "unit": "cm"}
+    data["label_gauge"] = {"stitches": "20", "width": width, "rows": "30", "height": width}
+
+    _, out, _ = _run(tmp_path, data, capsys)
+
+    assert "jusqu’à 19,3 cm depuis le montage, rangs estimés d’après l’étiquette\n" in out
+
+
+def test_without_row_gauge_the_cast_on_is_shown_before_the_question(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _data()
+    _swatch(data)["after_blocking"] = {"stitches": "20", "width": {"value": "10", "unit": "cm"}}
+
+    code, out, _ = _run(tmp_path, data, capsys)
+
+    assert code == 1
+    assert f"Montage     86,4 m calculées (43,2 {TIMES} 20 / 10) → 88 m, multiple de 4\n" in out
+    assert "Tour fini réel : 44 cm" in out
+    assert "Aiguilles   4 mm\n" in out
+    assert out.index("88 m, multiple") < out.index("Combien de rangs")
+    for absent in ("Hauteur  ", "Bord  ", "Calotte", "Corps"):
+        assert absent not in out
+
+
+def test_without_row_gauge_a_flat_cast_on_counts_its_selvedges(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _flat("20")
+    _swatch(data)["after_blocking"] = {"stitches": "20", "width": {"value": "10", "unit": "cm"}}
+
+    code, out, _ = _run(tmp_path, data, capsys)
+
+    assert code == 1
+    assert "→ 86 m, multiple de 4 + 2" in out
+    assert "Montage à plat : 88 m, lisières comprises" in out

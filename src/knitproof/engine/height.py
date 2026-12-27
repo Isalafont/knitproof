@@ -18,15 +18,16 @@ def rounds_for_height(height: Length, swatch: SwatchMeasurement) -> RowCount:
 def knitted_rows(
     finished: Length, brim: Length, folded: bool, swatch: SwatchMeasurement
 ) -> KnittedRows:
-    """Rangs tricotés au total et au bord ; un revers se tricote deux fois (ADR 0028)."""
-    with localcontext(EXACT):
-        if folded:
-            total_cm = finished.in_cm + brim.in_cm
-            brim_cm = brim.in_cm * 2
-        else:
-            total_cm = finished.in_cm
-            brim_cm = brim.in_cm
+    """Rangs tricotés au total et au bord (ADR 0028)."""
+    total_cm, brim_cm = knitted_heights(finished, brim, folded)
     return KnittedRows(total=_rounds_for_cm(total_cm, swatch), brim=_rounds_for_cm(brim_cm, swatch))
+
+
+def knitted_heights(finished: Length, brim: Length, folded: bool) -> tuple[Decimal, Decimal]:
+    """Hauteurs tricotées en cm, totale puis du bord ; un revers se tricote deux fois."""
+    if not folded:
+        return finished.in_cm, brim.in_cm
+    return EXACT.add(finished.in_cm, brim.in_cm), EXACT.multiply(brim.in_cm, 2)
 
 
 def _rounds_for_cm(height_cm: Decimal, swatch: SwatchMeasurement) -> RowCount:

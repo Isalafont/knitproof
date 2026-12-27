@@ -105,11 +105,13 @@ uv run knitproof calc examples/bonnet-3-ans.yaml
 Le code de sortie dit le résultat, et ne se lit pas comme celui de `verify` :
 
 - `0` : un plan est calculé, avec ou sans alerte ou rejet dans le rapport ;
-- `1` : des questions restent en attente (par exemple, pas de jauge en rangs, ou un échantillon d’état de blocage inconnu), pas de plan ; les questions sortent sur stdout ;
+- `1` : des questions restent en attente (par exemple, pas de jauge en rangs, ou un échantillon d’état de blocage inconnu), pas de plan ; les questions sortent sur stdout, après le montage dès que la jauge en mailles est connue ;
 - `2` : erreur d’usage (fichier non précisé), message sur stderr ;
 - `3` : fichier absent, illisible ou invalide (clé inconnue, nombre trop grand), message sur stderr, sans trace Python.
 
 Pour `verify`, `1` veut dire « au moins un constat ».
+
+Le bord, le corps et la calotte sortent en rangs et en cm. La hauteur du corps se mesure depuis le montage, revers déplié. Sans rangs mesurés par la personne, ceux du bord et du corps sont « estimés », avec leur source (patron cité ou étiquette) : la mesure en cm est alors la plus sûre.
 
 Les tailles d’aiguilles s’écrivent « 4 mm », « US 6 » ou « US 6 (4 mm) » ; le texte rendu garde la notation saisie et donne les mm de la table, « À VÉRIFIER » sur l’emballage. L’âge, le fil et la fibre ne sont pas lus : leur résolution revient à un ticket de suite et à CLA-121. La jauge se résout : échantillon bloqué, puis non bloqué (« À VÉRIFIER »), puis étiquette (`label_gauge`, « À VÉRIFIER ») ; un échantillon d’état de blocage inconnu (`unknown_blocking`) pose la question « Ton échantillon a-t-il été mesuré après lavage (blocage) ou avant ? » (code et choix affichés sous la question) ; on y répond par une décision de la demande ([ADR 0039](adr/0039-repondre-a-une-question-par-une-decision.md)), ou en renommant la clé.
 

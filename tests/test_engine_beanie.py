@@ -118,6 +118,41 @@ def test_the_crown_depth_follows_from_its_rounds() -> None:
     assert plan.depth_cm.quantize(Decimal("0.01")) == Decimal("5.67")
 
 
+def test_the_3_year_example_gives_the_height_of_each_part_in_cm() -> None:
+    plan = review_for().plan
+
+    assert plan is not None
+    assert plan.brim_cm == Decimal(10)
+    assert plan.body_cm.quantize(Decimal("0.01")) == Decimal("9.33")
+    assert plan.body_end_cm.quantize(Decimal("0.01")) == Decimal("19.33")
+
+
+def test_a_brim_that_is_not_folded_keeps_its_own_height() -> None:
+    plan = review_for(folded=False).plan
+
+    assert plan is not None
+    assert plan.brim_cm == Decimal(5)
+    assert plan.body_end_cm.quantize(Decimal("0.01")) == Decimal("14.33")
+
+
+@given(
+    finished=st.decimals(min_value=16, max_value=60, places=1),
+    brim=st.decimals(min_value=2, max_value=6, places=1),
+    folded=st.booleans(),
+    worked=st.sampled_from(KnittingMethod),
+)
+def test_the_part_heights_always_add_up_to_the_knitted_height(
+    finished: Decimal, brim: Decimal, folded: bool, worked: KnittingMethod
+) -> None:
+    plan = review_for(finished=str(finished), brim=str(brim), folded=folded, worked=worked).plan
+
+    assert plan is not None
+    knitted = finished + brim if folded else finished
+    # La calotte est un quotient à 28 chiffres (ADR 0015) : l’écart reste sous 10⁻²⁰ cm.
+    assert abs(plan.brim_cm + plan.body_cm + plan.depth_cm - knitted) < Decimal("1e-20")
+    assert plan.body_cm > 0
+
+
 def test_the_whole_pattern_passes_verification() -> None:
     plan = review_for().plan
 

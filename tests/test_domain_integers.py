@@ -105,6 +105,8 @@ VALID: dict[type[BaseModel], dict[str, object]] = {
             "remaining": 10,
         },
         "depth_cm": Decimal(1),
+        "brim_cm": Decimal(1),
+        "body_cm": Decimal(1),
         "finished_height": Length(value=Decimal(20), unit=LengthUnit.CM),
         "pattern": {"cast_on": 10, "rounds": ({"start": 1, "ops": ({"work": 10},)},)},
     },
