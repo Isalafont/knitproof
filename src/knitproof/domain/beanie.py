@@ -15,7 +15,7 @@ from knitproof.domain.crown import Crown
 from knitproof.domain.ease import Ease
 from knitproof.domain.head_size import HeadSize, Sex
 from knitproof.domain.integers import StrictPositiveInt
-from knitproof.domain.measure import Length
+from knitproof.domain.measure import DIVISION, Length
 from knitproof.domain.needle import KnittingMethod, Needle, NeedleKind
 from knitproof.domain.notice import Notice
 from knitproof.domain.pattern import Pattern
@@ -51,7 +51,8 @@ class BeaniePlan(BaseModel):
     """Le bonnet en rangs : bord, corps et calotte, avec le patron qui les assemble (ADR 0028).
 
     `body` est la différence de deux entiers ; à plat, sa règle dit si la parité l’a ajusté.
-    `cast_on` compte les lisières d’un bonnet à plat.
+    `cast_on` compte les lisières d’un bonnet à plat. `brim_cm`, `body_cm` et `depth_cm`
+    (calotte) sont les hauteurs tricotées ; leur somme est la hauteur tricotée (CLA-208).
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -62,8 +63,15 @@ class BeaniePlan(BaseModel):
     body: RowCount
     crown: Crown
     depth_cm: Decimal
+    brim_cm: Decimal
+    body_cm: Decimal
     finished_height: Length
     pattern: Pattern
+
+    @property
+    def body_end_cm(self) -> Decimal:
+        """Où finit le corps, mesuré depuis le montage, revers déplié."""
+        return DIVISION.add(self.brim_cm, self.body_cm)
 
 
 class BeanieReview(BaseModel):

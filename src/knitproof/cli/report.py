@@ -6,7 +6,7 @@ from typing import assert_never
 
 from knitproof.app.baseline import BaselineResult, ProviderResult
 from knitproof.app.beanie import BeanieCalc
-from knitproof.app.beanie_request import BeanieRequest
+from knitproof.app.beanie_request import BeanieRequest, RowsSource
 from knitproof.app.decisions import ANSWERABLE_QUESTIONS
 from knitproof.domain.beanie import BeaniePlan, RowRounding
 from knitproof.domain.cast_on import CastOnResult
@@ -59,7 +59,7 @@ def render_calc(calc: BeanieCalc) -> str:
     """Le résumé du plan, les entrées du rapport, les choix, puis les questions en attente."""
     report = calc.report
     blocks = []
-    if report.result is not None and calc.cast_on is not None and calc.gauge.gauge is not None:
+    if calc.cast_on is not None and calc.gauge.gauge is not None:
         blocks.append(_summary(calc, report.result, calc.cast_on, calc.gauge.gauge))
     blocks.extend(_describe(entry) for entry in report.entries)
     blocks.extend(_decided(decision) for decision in report.decisions)
@@ -87,12 +87,12 @@ def _ask(question: PendingQuestion) -> str:
 
 
 def _summary(
-    calc: BeanieCalc, plan: BeaniePlan, cast: CastOnResult, swatch: SwatchMeasurement
+    calc: BeanieCalc, plan: BeaniePlan | None, cast: CastOnResult, swatch: SwatchMeasurement
 ) -> str:
+    """Le montage, puis les parties du bonnet si le plan existe."""
     request = calc.request
     ease = request.ease
     head_cm = request.head_circumference.in_cm
-    rows = swatch.rows_per_10_cm
     ease_text = _signed(ease.value) + (" %" if ease.unit is EaseUnit.PERCENT else f" {ease.unit}")
     if ease.unit is EaseUnit.PERCENT:
         factor = f"{_number(head_cm)} {_TIMES} {_number((100 + ease.value).scaleb(-2))}"
@@ -118,22 +118,41 @@ def _summary(
         ("Montage", cast_line),
         ("", f"Tour fini réel : {_number(cast.finished_cm)} cm"),
     ]
-    if plan.cast_on != cast.stitches:
-        lines.append(("", f"Montage à plat : {plan.cast_on} m, lisières comprises"))
-    lines.append(("Hauteur", _height(calc, plan, rows)))
-    lines.append(("Bord", _brim(calc, plan)))
+    if calc.flat is not None:
+        lines.append(("", f"Montage à plat : {calc.flat.total} m, lisières comprises"))
+    if plan is not None:
+        lines.extend(_parts(calc, plan, swatch.rows_per_10_cm))
+    needle_lines = [line for info in calc.needles for line in info.text.splitlines()]
+    lines.extend(("Aiguilles" if i == 0 else "", line) for i, line in enumerate(needle_lines))
+    return "\n".join(f"{label:<{_COLUMN}}{text}" for label, text in lines)
+
+
+def _parts(calc: BeanieCalc, plan: BeaniePlan, rows: Decimal | None) -> list[tuple[str, str]]:
+    """Hauteur, bord, calotte et corps, en rangs et en cm."""
     crown = plan.crown
-    lines.append(
+    estimated = _estimated_rows(calc)
+    # À plat, la calotte commence à l’endroit : la parité prime sur le centimètre (ADR 0028).
+    last_row = "" if calc.flat is None else ", en finissant par un rang envers"
+    return [
+        ("Hauteur", _height(calc, plan, rows)),
+        ("Bord", _brim(calc, plan)),
+        ("", f"{_number(plan.brim_cm, 1)} cm tricotés{estimated}"),
         (
             "Calotte",
             f"{crown.round_count} rangs, {crown.decrease_rounds} rangs de diminution, "
             f"{crown.remaining} m restantes, environ {_number(plan.depth_cm, 1)} cm",
-        )
-    )
-    lines.append(("Corps", _body(plan)))
-    needle_lines = [line for info in calc.needles for line in info.text.splitlines()]
-    lines.extend(("Aiguilles" if i == 0 else "", line) for i, line in enumerate(needle_lines))
-    return "\n".join(f"{label:<{_COLUMN}}{text}" for label, text in lines)
+        ),
+        ("Corps", _body(plan)),
+        ("", f"jusqu’à {_number(plan.body_end_cm, 1)} cm depuis le montage{last_row}{estimated}"),
+    ]
+
+
+def _estimated_rows(calc: BeanieCalc) -> str:
+    """Rappelle que les rangs sont estimés quand la personne ne les a pas mesurés."""
+    if calc.gauge.source is GaugeSource.LABEL:
+        return ", rangs estimés d’après l’étiquette"
+    source = _rows_reference(calc)
+    return "" if source is None else f", rangs estimés d’après {source.reference}"
 
 
 def _body(plan: BeaniePlan) -> str:
@@ -178,6 +197,14 @@ def _height(calc: BeanieCalc, plan: BeaniePlan, rows: Decimal | None) -> str:
 
 
 def _rows_source(calc: BeanieCalc) -> str:
+    source = _rows_reference(calc)
+    if source is None:
+        return ""
+    check = ", À VÉRIFIER" if source.to_verify else ""
+    return f"{check}, d’après {source.reference}"
+
+
+def _rows_reference(calc: BeanieCalc) -> RowsSource | None:
     """La source des rangs, relue dans la demande selon la source de la jauge retenue."""
     swatch = calc.request.swatch
     measure = None
@@ -191,11 +218,7 @@ def _rows_source(calc: BeanieCalc) -> str:
                 measure = swatch.before_blocking
             case _:
                 measure = None
-    source = None if measure is None else measure.rows_source
-    if source is None:
-        return ""
-    check = ", À VÉRIFIER" if source.to_verify else ""
-    return f"{check}, d’après {source.reference}"
+    return None if measure is None else measure.rows_source
 
 
 def _brim(calc: BeanieCalc, plan: BeaniePlan) -> str:

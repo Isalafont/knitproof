@@ -43,6 +43,14 @@ Ce plan découpe knitproof en jalons, puis en tranches verticales : chaque tranc
 
 ## M3 — Démo
 
+**Décision du 27/12/2026** : la v1 passe avant la fin de M2 et se réduit à trois étapes, une PR chacune.
+
+1. Moteur : hauteurs en cm (CLA-208) et montage affiché même sans jauge en rangs.
+2. Une page de calcul en français, d’abord pour mobile, en HTML simple servi par FastAPI (CLA-209 réduit).
+3. Mise en ligne sur un seul environnement, contrôle d’accessibilité, README à jour (CLA-59 réduit).
+
+Le reste de M2 (étiquettes en photo, Ravelry, injection de prompt) vient après la v1. L’API JSON, l’écran en React ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)) et l’anglais forment la v2, décrite ci-dessous.
+
 1. API JSON (FastAPI, OpenAPI) au-dessus de `app`.
 2. Interface accessible en React et React Aria Components ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)), bilingue français et anglais, pour les tricoteuses ([design](design.md)).
 3. Docker ; déploiement continu de `develop` sur la sandbox et de `main` en production ; la CI ajoute le rejeu de l’évaluation, sans appel payant (le manifeste est vérifié dès M2).

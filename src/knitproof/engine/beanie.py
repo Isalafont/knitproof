@@ -24,7 +24,7 @@ from knitproof.domain.pattern import Op, Pattern, Round, Work
 from knitproof.domain.question import PendingQuestion
 from knitproof.engine.cast_on import FLAT_SELVEDGES
 from knitproof.engine.crown import crown_review
-from knitproof.engine.height import knitted_rows
+from knitproof.engine.height import knitted_heights, knitted_rows
 from knitproof.engine.needle_length import needle_change
 from knitproof.engine.verification import verify
 
@@ -78,13 +78,17 @@ def beanie_plan(
     findings = verify(pattern)
     if findings:
         raise RuntimeError(f"plan de bonnet non vérifié : {findings}")
+    total_cm, brim_cm = knitted_heights(finished_height, brim_height, folded_brim)
+    depth_cm = _depth_cm(crown, after_blocking)
     plan = BeaniePlan(
         worked=worked,
         cast_on=cast_on,
         rows=rows,
         body=body,
         crown=crown,
-        depth_cm=_depth_cm(crown, after_blocking),
+        depth_cm=depth_cm,
+        brim_cm=brim_cm,
+        body_cm=DIVISION.subtract(EXACT.subtract(total_cm, brim_cm), depth_cm),
         finished_height=finished_height,
         pattern=pattern,
     )

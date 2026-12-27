@@ -14,7 +14,7 @@ from knitproof.app.decisions import DecisionError, Decisions
 from knitproof.app.errors import InputFileError, load_model
 from knitproof.app.needles import NeedleInfo, describe_needle
 from knitproof.domain.beanie import BeanieReview, BeanieSpecification
-from knitproof.domain.cast_on import CastOnResult, StitchMultiple
+from knitproof.domain.cast_on import CastOnResult, FlatCastOn, StitchMultiple
 from knitproof.domain.construction import CrownRule, MagicLoopAdvice
 from knitproof.domain.gauge import GaugeSource, ResolvedGauge
 from knitproof.domain.measure import Length, SwatchMeasurement
@@ -49,6 +49,7 @@ class BeanieCalc(BaseModel):
     """Ce que `knitproof calc` rend : inputs résolus, montage calculé, aiguilles, rapport.
 
     Sans jauge résolue, `cast_on` est absent et le rapport ne porte que des questions.
+    À plat, `flat` ajoute les lisières au montage.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -57,6 +58,7 @@ class BeanieCalc(BaseModel):
     circumference: Length
     gauge: ResolvedGauge
     cast_on: CastOnResult | None
+    flat: FlatCastOn | None = None
     needles: tuple[NeedleInfo, ...]
     report: Report
 
@@ -123,6 +125,11 @@ def _calc(request: BeanieRequest, library: Library) -> BeanieCalc:
         circumference=circumference,
         gauge=resolved,
         cast_on=cast_on(circumference, gauge, multiple),
+        flat=(
+            flat_cast_on(circumference, gauge, multiple)
+            if request.specification.worked is KnittingMethod.FLAT
+            else None
+        ),
         needles=needles,
         report=build_report(entries, review.questions, review.plan, decisions.consumed),
     )
