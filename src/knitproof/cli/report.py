@@ -131,17 +131,19 @@ def _parts(calc: BeanieCalc, plan: BeaniePlan, rows: Decimal | None) -> list[tup
     """Hauteur, bord, calotte et corps, en rangs et en cm."""
     crown = plan.crown
     estimated = _estimated_rows(calc)
+    # À plat, la calotte commence à l’endroit : la parité prime sur le centimètre (ADR 0028).
+    last_row = "" if calc.flat is None else ", en finissant par un rang envers"
     return [
         ("Hauteur", _height(calc, plan, rows)),
         ("Bord", _brim(calc, plan)),
-        ("", f"{_number(plan.brim_cm)} cm tricotés{estimated}"),
+        ("", f"{_number(plan.brim_cm, 1)} cm tricotés{estimated}"),
         (
             "Calotte",
             f"{crown.round_count} rangs, {crown.decrease_rounds} rangs de diminution, "
             f"{crown.remaining} m restantes, environ {_number(plan.depth_cm, 1)} cm",
         ),
         ("Corps", _body(plan)),
-        ("", f"jusqu’à {_number(plan.body_end_cm, 1)} cm depuis le montage{estimated}"),
+        ("", f"jusqu’à {_number(plan.body_end_cm, 1)} cm depuis le montage{last_row}{estimated}"),
     ]
 
 

@@ -559,3 +559,23 @@ def test_without_row_gauge_a_flat_cast_on_counts_its_selvedges(
     assert code == 1
     assert "→ 86 m, multiple de 4 + 2" in out
     assert "Montage à plat : 88 m, lisières comprises" in out
+
+
+def test_a_flat_body_ends_on_a_wrong_side_row(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _, out, _ = _run(tmp_path, _flat("19"), capsys)
+
+    assert "jusqu’à 18,3 cm depuis le montage, en finissant par un rang envers" in out
+
+
+def test_a_brim_in_inches_shows_one_decimal_once_knitted(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    data = _data()
+    data["brim_height"] = {"value": "1.77", "unit": "in", "provenance": "entered"}
+
+    _, out, _ = _run(tmp_path, data, capsys)
+
+    assert f"2 {TIMES} 4,5 cm" in out
+    assert " 9 cm tricotés" in out
