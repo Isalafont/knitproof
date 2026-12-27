@@ -127,7 +127,7 @@ flowchart BT
     app["app<br/>cas d’usage"]
     cli["cli"]
     api["api (M3)"]
-    web["web (M3)"]
+    web["web<br/>écran HTML"]
     evals["evals (M2)"]
 
     engine --> domain
@@ -150,11 +150,11 @@ Une flèche signifie « dépend de ».
 | `library` | Chargement des bibliothèques YAML sourcées | Toute valeur a une source ; fichiers dans `library/data/`, format dans son `README.md` ; le chargeur type chaque fichier par un registre explicite (nom de fichier → modèle d’entrée), un fichier absent du registre est refusé |
 | `llm` | Objets d’extraction, appels aux modèles (réessai sur 429 et 5xx, [ADR 0036](adr/0036-reessai-sur-erreur-passagere.md) ; arrêt sur quota Anthropic épuisé, [ADR 0038](adr/0038-arret-sur-quota-epuise.md)), conversion vers `domain` | Jamais importé par `engine` |
 | `sources` | Données externes (API Ravelry) | Optionnel : knitproof fonctionne sans |
-| `app` | Cas d’usage : `verify_pattern`, `plan_beanie`, application des décisions de la demande (`decisions.py`, [ADR 0039](adr/0039-repondre-a-une-question-par-une-decision.md)), `run_baseline` et `measure_baseline` (ligne de base « LLM seul », journal et reprise dans `baseline_journal.py`, [ADR 0037](adr/0037-reprise-d-une-mesure-interrompue.md)) ; lecture des entrées de `--models` (`model_entries.py`) ; modèles de cas et de manifeste d’évaluation (`eval_cases.py`) ; lecture de la demande par un modèle et sa conversion en entrées du moteur (`beanie_reading.py`), colonne « knitproof » (`knitproof_column.py`, [ADR 0040](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)) | Seul point d’entrée pour `cli`, `api` et `web` |
+| `app` | Cas d’usage : `verify_pattern`, `plan_beanie`, application des décisions de la demande (`decisions.py`, [ADR 0039](adr/0039-repondre-a-une-question-par-une-decision.md)), `run_baseline` et `measure_baseline` (ligne de base « LLM seul », journal et reprise dans `baseline_journal.py`, [ADR 0037](adr/0037-reprise-d-une-mesure-interrompue.md)) ; lecture des entrées de `--models` (`model_entries.py`) ; modèles de cas et de manifeste d’évaluation (`eval_cases.py`) ; lecture de la demande par un modèle et sa conversion en entrées du moteur (`beanie_reading.py`), colonne « knitproof » (`knitproof_column.py`, [ADR 0040](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)) ; réponses de l’écran de calcul, valeurs proposées et origine de chaque entrée (`beanie_form.py`, [ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)) | Seul point d’entrée pour `cli`, `api` et `web` |
 | `cli`, `api`, `web` | Portes d’entrée | Aucune logique métier ; rendu uniquement |
 | `evals` | Données d’évaluation | Voir [`evaluation.md`](evaluation.md) ; cas et manifestes hachés dans `evals/data/<split>/` ([ADR 0032](adr/0032-protocole-d-evaluation-fige.md)) ; les modèles de cas et la mesure vivent dans `app`, car `BeanieRequest` y vit ; `cli` résout le chemin des données et le passe à `app` ([ADR 0035](adr/0035-ligne-de-base-llm-seul.md)) |
 
-Les dépendances entre couches sont vérifiées par import-linter (CLA-57) ; les contrats sont dans `[tool.importlinter]` de `pyproject.toml`. `cli`, `api`, `web` et `evals` peuvent importer `domain` pour typer ce qu’ils affichent ; ils n’atteignent `engine`, `library`, `llm` et `sources` qu’en passant par `app` (et `llm` pour `evals`). L’API JSON et l’interface web sont deux portes vers le même cœur : l’interface React s’ajoute sans toucher au moteur ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)).
+Les dépendances entre couches sont vérifiées par import-linter (CLA-57) ; les contrats sont dans `[tool.importlinter]` de `pyproject.toml`. `cli`, `api`, `web` et `evals` peuvent importer `domain` pour typer ce qu’ils affichent ; ils n’atteignent `engine`, `library`, `llm` et `sources` qu’en passant par `app` (et `llm` pour `evals`). `web` sert l’écran de calcul de la v1 en HTML ([ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)) ; l’API JSON et l’interface React de la v2 s’ajouteront sans toucher au moteur ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)).
 
 ## 6. Modèles de données
 
@@ -388,6 +388,7 @@ Les décisions structurantes font l’objet d’un ADR dans [adr/](adr/) :
 - [ADR 0038 — Arrêt sur quota épuisé](adr/0038-arret-sur-quota-epuise.md)
 - [ADR 0039 — Répondre à une question par une décision](adr/0039-repondre-a-une-question-par-une-decision.md)
 - [ADR 0040 — Lecture de la demande et colonne « knitproof »](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)
+- [ADR 0041 — Écran de calcul en HTML pour la v1](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)
 
 ## 13. Projets proches
 

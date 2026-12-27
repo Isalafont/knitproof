@@ -1,5 +1,7 @@
 # ADR 0006 — Portes HTTP : FastAPI, React et React Aria Components
 
+Amendé par l’[ADR 0041](0041-ecran-de-calcul-en-html-pour-la-v1.md) : l’API JSON et React sont reportés en v2.
+
 ## Contexte
 
 - M3 demande une API JSON et une interface accessible (RGAA 4.1 AA, audit publié, axe-core en CI).

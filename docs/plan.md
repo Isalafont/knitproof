@@ -46,7 +46,7 @@ Ce plan découpe knitproof en jalons, puis en tranches verticales : chaque tranc
 **Décision du 27/12/2026** : la v1 passe avant la fin de M2 et se réduit à trois étapes, une PR chacune.
 
 1. Moteur : hauteurs en cm (CLA-208) et montage affiché même sans jauge en rangs.
-2. Une page de calcul en français, d’abord pour mobile, en HTML simple servi par FastAPI (CLA-209 réduit).
+2. Une page de calcul en français, d’abord pour mobile, en HTML simple servi par FastAPI (CLA-209 réduit, [ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)).
 3. Mise en ligne sur un seul environnement, contrôle d’accessibilité, README à jour (CLA-59 réduit).
 
 Le reste de M2 (étiquettes en photo, Ravelry, injection de prompt) vient après la v1. L’API JSON, l’écran en React ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)) et l’anglais forment la v2, décrite ci-dessous.

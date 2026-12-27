@@ -4,6 +4,25 @@ Choix visuels et éditoriaux de l’interface web (M3, étape 2 du [plan](plan.m
 
 Maquette : [knitproof, FR et EN](https://claude.ai/artifact/AGDxtgx7ersmiPunr61oKb) (privée tant qu’elle n’est pas partagée).
 
+La v1 ([ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)) n’a que l’écran de calcul, en français, d’après la version simplifiée choisie par Isabelle le 27/12/2026 dans [Figma](https://www.figma.com/design/DizzODe9suR48BYGMmp7Iy) : cinq questions sur une page, le modèle proposé dans un dépliant, l’origine des chiffres repliée. L’accueil, les étapes « 1 sur 4 », l’anglais, la vérification et le mode tricot décrits plus bas viennent après.
+
+## Composants de la v1
+
+Un fichier par composant dans `src/knitproof/web/templates/components/`, un style par section de `static/style.css`.
+
+| Figma | Fichier |
+|---|---|
+| Logo | `logo.html` |
+| Bouton (Principal, Secondaire, Doute) | `button.html` |
+| Champ (Nombre, Liste) | `field.html` |
+| Choix (Radio, Case) | `choice.html` |
+| Encadré (Doute, Erreur) | `callout.html` |
+| Montage | `cast_on.html` |
+| Étape | `step.html` |
+| Pastille | `pill.html` |
+| Ligne d’origine | `origin_line.html` |
+| Dépliant | `disclosure.html` |
+
 ## Mobile d’abord
 
 Les tricoteuses utilisent surtout leur téléphone ou leur tablette, souvent en tricotant ; seules les créatrices de patrons travaillent sur ordinateur. L’interface se conçoit d’abord à 390 px, puis pour la tablette et l’ordinateur.
@@ -50,7 +69,7 @@ Le logo actuel (maille en V et coche) reste. Fond crème, texte marine, terracot
 | Terracotta du logo | `#E0714F` | 2,8:1 : décor seulement, jamais du texte |
 | Bande sombre | `#26244A`, cartes `#33305E` | texte `#DCD6EA` 8,6:1 sur les cartes ; bouton `#F0A68C` avec texte marine 7,4:1 |
 
-Typographies (Google Fonts) :
+Typographies (Google Fonts), servies par knitproof lui-même, sans appel à Google :
 
 | Usage | Police |
 |---|---|
@@ -68,6 +87,7 @@ Chaque valeur affichée porte une pastille : couleur, icône et nom écrit, jama
 | Étiquette de la laine | Yarn label | `#6B4A0E` / `#F6E1B8`, 6,3:1 | `yarn_label` |
 | Référence | Reference | `#24406E` / `#D8E1F0`, 7,8:1 | `fiber_library`, `reference_measurement` |
 | Votre mesure | Your measurement | `#5E2F5E` / `#EADBEA`, 7,7:1 | `user_measurement` |
+| Proposé | Suggested | `#4A4662` / `#F6F1E7`, 8:1, bord `#8C86A3` | valeur de knitproof que la personne n’a pas changée |
 | Votre choix | Your choice | `#1F4F4B` / `#D3EAE6`, 7,3:1 | `user_input`, `person_decision` |
 
 Un résultat du moteur (`engine`) ne porte pas de pastille mais une coche : « Calcul vérifié ». À confirmer : la pastille de `ravelry` et celle de `model_inference`, une hypothèse qui doit se distinguer d’une valeur mesurée.
