@@ -1,5 +1,7 @@
 # ADR 0019 — Calotte du bonnet
 
+Amendé par l’[ADR 0042](0042-diminutions-en-miroir.md) (règles 1, 2 et 4) : les diminutions vont par deux, en miroir, sur 4 lignes.
+
 ## Contexte
 
 `knitproof calc` ne peut pas produire de `crown_plan` sans règle de construction de la calotte (question tricot 5). `docs/architecture.md` prévoyait `crown_sectors` en entrée, et « secteur » n’avait pas de sens fixe : `bonnet-synthetique.yaml` comptait 8 secteurs à 1 diminution, `bonnet-secteurs-*` 4 secteurs à 2 diminutions, pour les mêmes comptes.

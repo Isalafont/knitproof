@@ -1,6 +1,6 @@
 # ADR 0028 — Rangs du bonnet et bonnet à plat
 
-Amende l’[ADR 0007](0007-decimal-et-arrondis.md) ; complète les [ADR 0019](0019-calotte-du-bonnet.md) et [0020](0020-hauteur-finie-et-bord-replie.md).
+Amende l’[ADR 0007](0007-decimal-et-arrondis.md) ; complète les [ADR 0019](0019-calotte-du-bonnet.md) et [0020](0020-hauteur-finie-et-bord-replie.md). Amendé par l’[ADR 0042](0042-diminutions-en-miroir.md) (règle 5, `ssk` à l’endroit aussi).
 
 ## Contexte
 

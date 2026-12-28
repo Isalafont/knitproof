@@ -212,7 +212,7 @@ Modèles Pydantic dans `domain/`. Chacun naît d’un test qui échoue : la list
 | `HeadSize`, `Sex` | `HeadSize` : les 17 tailles nommées (0–3 mois à 17 ans, adulte S, M, L) ; `Sex` : `female`, `male` | aucune plage dans le modèle : la grille se charge à part ([ADR 0026](adr/0026-grille-de-tailles-du-tour-de-tete.md)) ; `is_adult` dérivé |
 | `Ease` | `value` (signé), `unit` (`percent`, `cm`) | unité d’origine conservée (§8) ; `float` refusé ; valeur de référence en % ([ADR 0024](adr/0024-aisance-du-bonnet.md)) |
 | `ResolvedBeanieInputs` | tête, jauge, aisance, hauteurs, chacun `Sourced` | seule entrée du calcul |
-| `Op` | `work(n)`, `k2tog`, `m1` (tranche 1) ; à venir : `ssk`, `k3tog`, `sk2p`, `finish` ; `consumes` et `produces` dérivés | `n ≥ 1`, `consumes ≥ 0`, `produces ≥ 1` |
+| `Op` | `work(n)`, `k2tog`, `ssk`, `m1` ; à venir : `k3tog`, `sk2p`, `finish` ; `consumes` et `produces` dérivés | `n ≥ 1`, `consumes ≥ 0`, `produces ≥ 1` |
 | `Repeat` | `body`, `times` (entier ; `to_end` à venir) | `body` non vide, `times ≥ 1` |
 | `Round` | `start`, `end`, `ops`, `stated_count`, `location` (`section` à venir) | `start ≤ end` ; le moteur vérifie que les opérations consomment les mailles du rang précédent (section 9) |
 | `Pattern` | `cast_on`, `rounds` (`provenance` à venir) | rangs contigus et croissants depuis le rang 1 |
@@ -272,7 +272,7 @@ La provenance permet aussi d’effacer sur demande toutes les données venues d�
 - La matière des aiguilles (métal, bois, bambou…) joue sur la tension et sur la glisse du fil, mais n’entre dans aucun calcul : aucun coefficient inventé. `material_differs` : « matière différente : la tension peut changer selon la personne » ; `other` ou absente : jamais comparée. Si les aiguilles du projet diffèrent de celles de l’échantillon, en taille ou en matière, le moteur produit un avertissement `swatch_needle_mismatch` qui invite à refaire l’échantillon.
 - Le type d’aiguilles compte pour le tricot en rond : une circulaire dont la longueur totale, de pointe à pointe, dépasse la circonférence du tricot ne permet pas de tricoter sans magic loop. Si la longueur est connue, le moteur signale le premier rang de la calotte dont la circonférence passe sous cette longueur (constat `needle_change`) ; si l’aiguille est déjà trop longue pour le corps, il émet un `warning` et non un refus. Les doubles pointes n’ont pas cette règle. Sans longueur saisie, il conseille le magic loop sur câble long ou les doubles pointes à l’entrée de la calotte ([ADR 0023](adr/0023-longueur-des-aiguilles-circulaires-et-magic-loop.md)).
 - Un arrondi par grandeur saisie, chacun avec une règle paramétrée et tracée dans le résultat : le montage (`CastOnResult`), les rangs tricotés au total et ceux du bord (`RowCount`). Le corps est la différence de deux entiers, et la profondeur de calotte se déduit de ses rangs ([ADR 0028](adr/0028-rangs-du-bonnet-et-bonnet-a-plat.md), qui amende l’ADR 0007).
-- Un bonnet à plat se monte sur le multiple du point plus une maille de lisière à chaque bord ; la calotte se calcule hors lisière, avec `k2tog` à l’endroit seulement. Pas de `needle_change` à plat, et la profondeur de calotte y est « À VÉRIFIER » (ADR 0028).
+- Un bonnet à plat se monte sur le multiple du point plus une maille de lisière à chaque bord ; la calotte se calcule hors lisière, avec `k2tog` et `ssk` à l’endroit seulement ([ADR 0042](adr/0042-diminutions-en-miroir.md)). Pas de `needle_change` à plat, et la profondeur de calotte y est « À VÉRIFIER » (ADR 0028).
 - Les quotients (nombre brut de mailles, largeur finie, jauge pour 10 cm) sont des `Decimal` à 28 chiffres significatifs, `ROUND_HALF_EVEN`, calculés par `DIVISION.divide` et non par `/` ; ils ne servent qu’à la trace, le montage se décidant exactement par produits croisés ([ADR 0015](adr/0015-quotients-decimaux-et-montage-exact.md)).
 - La mise en forme française (« 43,2 cm ») relève du rendu, pas du domaine. Les données gardent leur unité d’origine, le rendu convertit : le résumé de `knitproof calc` parle en cm, une saisie en pouces est convertie et rappelée sur la ligne « Conversions ». À plat, le corps ajusté pour la parité montre la différence puis l’ajustement (« 72 − 30 − 17 = 25, − 1 : bord et corps en nombre pair à plat »).
 
@@ -323,9 +323,10 @@ Opérations prises en charge. `k2tog`, `m1` et `p2tog` suivent la [liste standar
 |---|---|---|---|---|
 | `work n` | work n stitches | tricoter n mailles comme elles se présentent | n | n |
 | `k2tog` | knit 2 together | 2 mailles ensemble à l’endroit | 2 | 1 |
+| `ssk` | slip, slip, knit | 2 mailles glissées une à une, puis tricotées ensemble par le brin arrière | 2 | 1 |
 | `m1` | make 1 | 1 augmentation intercalaire | 0 | 1 |
 
-À venir, sans comptes pour l’instant : `p2tog` (purl 2 together, 2 mailles ensemble à l’envers), `ssk`, `k3tog`, `sk2p`…
+À venir, sans comptes pour l’instant : `p2tog` (purl 2 together, 2 mailles ensemble à l’envers), `k3tog`, `sk2p`…
 
 En V0, le bonnet se tricote en rond : `Round` suffit. Le texte en français dit « rang », comme les patrons ; le code garde `Round`.
 
