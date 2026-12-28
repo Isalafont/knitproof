@@ -36,12 +36,12 @@ def test_the_crown_of_the_example() -> None:
 
 
 def _summary(view: CrownView) -> list[tuple[str, str]]:
-    return [(line.rounds, line.text) for line in view.summary]
+    return [(line.rounds, line.text.replace("\u00a0", " ")) for line in view.summary]
 
 
 def test_the_flat_rhythm_decreases_on_right_side_rows_only() -> None:
     assert _summary(_view(92, flat=True)) == [
-        ("Rangs 1 à 17", "8 diminutions réparties, tous les 2 rangs"),
+        ("Rangs 1 à 17", "8 diminutions réparties, tous les 2 rangs dès le rang 1"),
         ("Rang 19", "2 mailles ensemble sur tout le rang, sauf les lisières"),
     ]
 

@@ -250,7 +250,7 @@ def test_the_decreases_are_written_round_by_round() -> None:
     text = _beanie()
 
     assert (
-        "Rangs 1 à 15 8 diminutions réparties, tous les 2 rangs "
+        "Rangs 1 à 15 8 diminutions réparties, tous les 2 rangs dès le rang 1 "
         "Rang 16 encore 8 diminutions "
         "Rang 17 2 mailles ensemble sur tout le rang "
         "Le détail, rang par rang"

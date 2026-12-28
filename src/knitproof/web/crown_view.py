@@ -87,7 +87,8 @@ def _spaced(rounds: Sequence[Round]) -> SummaryLine:
     if first == last:
         return SummaryLine(rounds=f"Rang {first.start}", text=text)
     return SummaryLine(
-        rounds=f"Rangs {first.start} à {last.start}", text=f"{text}, tous les 2 rangs"
+        rounds=f"Rangs {first.start} à {last.start}",
+        text=f"{text}, tous les 2{NBSP}rangs dès le rang{NBSP}{first.start}",
     )
 
 
