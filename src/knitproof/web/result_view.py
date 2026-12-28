@@ -121,7 +121,10 @@ _FLAT_DEPTH = Callout(
 _CAST_ON_NEEDLES: dict[NeedleKind, str] = {
     NeedleKind.DOUBLE_POINTED: "Sur les aiguilles double pointe {size}, puis joindre en rond.",
     NeedleKind.CIRCULAR: "Sur l’aiguille circulaire {size}, puis joindre en rond.",
-    NeedleKind.STRAIGHT: "Sur les aiguilles droites {size}, lisières comprises pour la couture.",
+    NeedleKind.STRAIGHT: (
+        "Sur les aiguilles droites {size}. À chaque rang, glissez la première maille et tricotez "
+        "la dernière comme elle se présente : ce sont vos lisières, pour la couture."
+    ),
 }
 
 

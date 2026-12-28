@@ -46,32 +46,40 @@ def test_flat_rows_leave_out_the_selvedges_and_purl_back() -> None:
         (1, "4 fois : 9 m, 2 ens., 10 m, 2 ens.", 86),
         (2, "tout à l’envers", None),
     ]
-    assert "lisières" in view.help
-    assert "lisières" not in _view(92).help
+    assert "2 mailles de lisière" in view.help
+    assert "« reste » les compte" in view.help
+    assert "lisière" not in _view(92).help
 
 
+def test_equal_groups_are_gathered() -> None:
+    assert _texts(_view(90))[0] == (1, "2 fois : [3 fois (9 m, 2 ens.), 10 m, 2 ens.]", 82)
+
+
+@pytest.mark.parametrize("flat", [False, True])
 @pytest.mark.parametrize("stitches", range(32, 161))
-def test_the_written_rounds_use_and_leave_every_stitch(stitches: int) -> None:
+def test_the_written_rounds_use_and_leave_every_stitch(stitches: int, flat: bool) -> None:
     """Relire le texte comme une tricoteuse redonne chaque compte du moteur."""
+    selvedges = 2 if flat else 0
     count = stitches
-    for _, text, left in _texts(_view(stitches)):
+    for _, text, left in _texts(_view(stitches, flat=flat)):
         if left is None:
             continue
         used, made = _read(text)
         assert used == count
-        assert made == left
-        count = left
+        assert made + selvedges == left
+        count = made
 
 
 def _read(text: str) -> tuple[int, int]:
-    used = made = 0
-    for group in text.split(", puis "):
-        times, _, body = group.rpartition(" fois : ")
-        for part in re.split(r", ", body):
-            if part == "2 ens.":
-                stitches, kept = 2, 1
-            else:
-                stitches = kept = int(part.removesuffix(" m"))
-            used += int(times or 1) * stitches
-            made += int(times or 1) * kept
-    return used, made
+    """Mailles prises et mailles laissées, répétitions comprises."""
+    times, _, group = text.rpartition(" fois : ")
+    unfolded = re.sub(
+        r"(\d+) fois \(([^)]*)\)",
+        lambda found: ", ".join([found[2]] * int(found[1])),
+        group.strip("[]"),
+    )
+    parts = unfolded.split(", ")
+    together = parts.count("2 ens.")
+    worked = sum(int(part.removesuffix(" m")) for part in parts if part != "2 ens.")
+    repeats = int(times or 1)
+    return repeats * (worked + 2 * together), repeats * (worked + together)

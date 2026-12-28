@@ -16,8 +16,8 @@ _ROUND_HELP = (
     "« 9 m » : tricotez 9 mailles à l’endroit. « 2 ens. » : 2 mailles ensemble à l’endroit."
 )
 _FLAT_HELP = (
-    f"{_ROUND_HELP} En plus de chaque rang écrit, glissez la première maille et tricotez la "
-    "dernière : ce sont vos lisières, comptées dans les mailles qui restent."
+    f"{_ROUND_HELP} Vos 2 mailles de lisière se tricotent en plus de chaque rang écrit, une à "
+    "chaque bout ; « reste » les compte."
 )
 
 
@@ -58,11 +58,17 @@ def _decreases(ops: Sequence[Op]) -> str:
     """« 4 fois : 9 m, 2 ens., 10 m, 2 ens. », ou les groupes à la suite s’ils sont inégaux."""
     sections = tuple(_sections(ops))
     size = _period(sections)
-    if size < len(sections):
-        return f"{len(sections) // size} fois : {', '.join(sections[:size])}"
+    if size == len(sections):
+        return _grouped(sections)
+    group = _grouped(sections[:size])
+    return f"{len(sections) // size} fois : " + (f"[{group}]" if "(" in group else group)
+
+
+def _grouped(sections: Sequence[str]) -> str:
+    """Les sections à la suite, les identiques réunies : « 3 fois (9 m, 2 ens.), 10 m, 2 ens. »."""
     groups = [(section, len(list(same))) for section, same in groupby(sections)]
-    return ", puis ".join(
-        section if times == 1 else f"{times} fois : {section}" for section, times in groups
+    return ", ".join(
+        section if times == 1 else f"{times} fois ({section})" for section, times in groups
     )
 
 

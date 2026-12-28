@@ -258,4 +258,4 @@ def test_the_flat_decreases_mind_the_selvedges() -> None:
     text = _beanie(needle_kind="straight")
 
     assert "Rang 2 tout à l’envers" in text
-    assert "glissez la première maille" in text
+    assert "À chaque rang, glissez la première maille" in text
