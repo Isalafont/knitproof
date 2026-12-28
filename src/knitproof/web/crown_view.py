@@ -24,7 +24,7 @@ _UNEVEN_HELP = (
 )
 
 _K2TOG = f"2{NBSP}ens."
-_SSK = "surjet"
+_SSK = "surjet simple"
 _STITCHES = {Stitch.K2TOG: _K2TOG, Stitch.SSK: _SSK}
 
 type Section = tuple[Work | Stitch, ...]
@@ -48,7 +48,7 @@ _GLOSSARY = (
         ),
     ),
     GlossaryEntry(
-        term="Surjet",
+        term="Surjet simple",
         how=(
             "Glissez 1 maille sur l’aiguille droite comme pour la tricoter à l’endroit, sans la "
             "tricoter. Tricotez la maille suivante à l’endroit, puis passez la maille glissée "
@@ -190,7 +190,7 @@ def _line(round_: Round, flat: bool) -> RoundLine:
 
 
 def _decreases(ops: Sequence[Op]) -> str:
-    """« 4 fois : 1 m, surjet, 17 m, 2 ens., 1 m », ou les quarts à la suite s’ils sont inégaux."""
+    """« 4 fois : 1 m, surjet simple, … », ou les quarts à la suite s’ils sont inégaux."""
     sections = _sections(ops)
     size = _period(sections)
     if size == len(sections):
@@ -200,7 +200,7 @@ def _decreases(ops: Sequence[Op]) -> str:
 
 
 def _grouped(sections: Sequence[Section]) -> str:
-    """Les quarts à la suite, les identiques réunis : « 3 fois (1 m, surjet, …), 1 m, … »."""
+    """Les quarts à la suite, les identiques réunis : « 3 fois (1 m, surjet simple, …), 1 m, … »."""
     parts: list[str] = []
     alone: list[Work | Stitch] = []
     for section, same in groupby(sections):

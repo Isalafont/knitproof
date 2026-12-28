@@ -323,7 +323,7 @@ Opérations prises en charge. `k2tog`, `ssk`, `m1` et `p2tog` suivent la [liste 
 |---|---|---|---|---|
 | `work n` | work n stitches | tricoter n mailles comme elles se présentent | n | n |
 | `k2tog` | knit 2 together | 2 mailles ensemble à l’endroit | 2 | 1 |
-| `ssk` | slip, slip, knit | surjet : 2 mailles glissées une à une, puis tricotées ensemble par le brin arrière ; l’écran décrit la maille glissée passée par-dessus, mêmes comptes | 2 | 1 |
+| `ssk` | slip, slip, knit | surjet simple : 2 mailles glissées une à une, puis tricotées ensemble par le brin arrière ; l’écran décrit la maille glissée passée par-dessus, mêmes comptes | 2 | 1 |
 | `m1` | make 1 | 1 augmentation intercalaire | 0 | 1 |
 
 À venir, sans comptes pour l’instant : `p2tog` (purl 2 together, 2 mailles ensemble à l’envers), `k3tog`, `sk2p`…
