@@ -8,7 +8,7 @@
   <p>{{ content.text }}</p>
   {% if content.crown %}
   <dl class="rhythm">
-    {% for line in content.crown.summary %}<div><dt>{{ line.rounds }}</dt><dd>{{ line.text }}</dd></div>{% endfor %}
+    {% for line in content.crown.summary %}<div><dt>{{ line.rounds }}</dt><dd>{{ line.text }} <span class="round__left">Reste {{ line.left }} m.</span></dd></div>{% endfor %}
   </dl>
   {% call disclosure("Le détail, rang par rang") %}
     <p class="note">{{ content.crown.help }}</p>

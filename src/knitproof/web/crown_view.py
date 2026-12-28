@@ -37,12 +37,13 @@ class RoundLine(BaseModel):
 
 
 class SummaryLine(BaseModel):
-    """Une ligne du résumé : les rangs, et ce qu’on y fait."""
+    """Une ligne du résumé : les rangs, ce qu’on y fait, et les mailles qui restent."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     rounds: str
     text: str
+    left: int
 
 
 class CrownView(BaseModel):
@@ -69,27 +70,44 @@ def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:
     """Le rythme lu dans les rangs : un sur deux, puis chaque rang, puis « 2 ens. » partout."""
     *regular, last = [round_ for round_ in crown.rounds if round_.stated_count is not None]
     spaced = [round_ for i, round_ in enumerate(regular) if round_.start == 1 + 2 * i]
-    lines = [_spaced(spaced)]
+    lines = [_spaced(spaced, flat)]
     lines += [
-        SummaryLine(rounds=f"Rang {round_.start}", text=f"encore {round_.decreases} diminutions")
+        _summary_line(round_, f"{round_.decreases} diminutions réparties")
         for round_ in regular[len(spaced) :]
     ]
-    end = ", sauf les lisières" if flat else ""
-    lines.append(
-        SummaryLine(rounds=f"Rang {last.start}", text=f"2 mailles ensemble sur tout le rang{end}")
-    )
+    lines.append(_summary_line(last, _last_text(last, flat)))
     return tuple(lines)
 
 
-def _spaced(rounds: Sequence[Round]) -> SummaryLine:
+def _spaced(rounds: Sequence[Round], flat: bool) -> SummaryLine:
     first, last = rounds[0], rounds[-1]
-    text = f"{first.decreases} diminutions réparties"
     if first == last:
-        return SummaryLine(rounds=f"Rang {first.start}", text=text)
+        return _summary_line(first, f"{first.decreases} diminutions réparties")
+    others = "à l’envers" if flat else "à l’endroit"
     return SummaryLine(
         rounds=f"Rangs {first.start} à {last.start}",
-        text=f"{text}, tous les 2{NBSP}rangs dès le rang{NBSP}{first.start}",
+        text=(
+            f"{first.decreases} diminutions par rang, un rang sur deux dès le premier. "
+            f"Les autres rangs tout {others}."
+        ),
+        left=_left(last),
     )
+
+
+def _summary_line(round_: Round, text: str) -> SummaryLine:
+    return SummaryLine(rounds=f"Rang {round_.start}", text=f"{text}.", left=_left(round_))
+
+
+def _left(round_: Round) -> int:
+    return round_.produces if round_.stated_count is None else round_.stated_count
+
+
+def _last_text(last: Round, flat: bool) -> str:
+    """« 2 ens. » partout ; une maille seule ou les lisières se tricotent à part."""
+    ops = last.ops[1:-1] if flat else last.ops
+    alone = ", la dernière maille seule à l’endroit" if isinstance(ops[-1], Work) else ""
+    selvedges = ", sauf les lisières" if flat else ""
+    return f"2 mailles ensemble sur tout le rang{selvedges}{alone}"
 
 
 def _line(round_: Round, flat: bool) -> RoundLine:
