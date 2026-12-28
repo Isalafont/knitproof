@@ -251,6 +251,9 @@ def test_the_decreases_are_written_round_by_round() -> None:
 
     assert (
         "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, ssk. "
+        "« 2 ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
+        "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, "
+        "puis tricotez-les ensemble par le brin arrière, la diminution penche à gauche. "
         "Rangs 1 à 15 8 diminutions par rang, un rang sur deux dès le premier. "
         "Les autres rangs tout à l’endroit. Reste 28 m. "
         "Rang 16 8 diminutions, aux marqueurs. Reste 20 m. "

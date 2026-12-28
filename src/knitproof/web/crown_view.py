@@ -12,12 +12,12 @@ from knitproof.domain.crown import Crown
 from knitproof.domain.pattern import Op, Repeat, Round, Stitch, Work
 from knitproof.web.text import NBSP
 
-_ROUND_HELP = (
-    "« 9 m » : tricotez 9 mailles à l’endroit. « 2 ens. » : 2 mailles ensemble à l’endroit, la "
-    "diminution penche à droite. « ssk » : glissez 2 mailles l’une après l’autre comme pour les "
-    "tricoter à l’endroit, puis tricotez-les ensemble par le brin arrière, la diminution penche "
-    "à gauche."
+_DECREASES_HELP = (
+    f"« 2{NBSP}ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
+    "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, puis "
+    "tricotez-les ensemble par le brin arrière, la diminution penche à gauche."
 )
+_ROUND_HELP = f"« 9{NBSP}m » : tricotez 9 mailles à l’endroit."
 _FLAT_HELP = (
     f"{_ROUND_HELP} Vos 2 mailles de lisière se tricotent en plus de chaque rang écrit, une à "
     "chaque bout ; « reste » les compte."
@@ -59,6 +59,7 @@ class CrownView(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     placement: str
+    decreases_help: str
     summary: tuple[SummaryLine, ...]
     help: str
     rounds: tuple[RoundLine, ...]
@@ -69,6 +70,7 @@ def crown_view(crown: Crown, *, flat: bool) -> CrownView:
     uneven = "" if _period(quarters) == 1 else f" {_UNEVEN_HELP}"
     return CrownView(
         placement=_placement(quarters, flat),
+        decreases_help=_DECREASES_HELP,
         summary=_summary(crown, flat),
         help=f"{_FLAT_HELP if flat else _ROUND_HELP}{uneven}",
         rounds=tuple(_line(round_, flat) for round_ in crown.rounds),
@@ -83,24 +85,26 @@ def _inner_ops(round_: Round, flat: bool) -> tuple[Op, ...]:
 def _placement(quarters: Sequence[Section], flat: bool) -> str:
     """Où poser les marqueurs, et les deux diminutions en miroir qui les entourent (ADR 0042)."""
     sizes = [sum(op.consumes for op in quarter) for quarter in quarters]
+    end = "jusqu’à la dernière lisière" if flat else "jusqu’à la fin du rang"
+    spacing = _spacing(sizes, end)
     before, after = f"2{NBSP}ens., 1{NBSP}m", f"1{NBSP}m, ssk"
     if flat:
         return (
-            f"Après la première lisière, placez {len(sizes) - 1} marqueurs, {_spacing(sizes)}. "
+            f"Après la première lisière, placez {len(sizes) - 1} marqueurs, {spacing}. "
             f"Avant chaque marqueur et avant la dernière lisière : {before}. "
             f"Après chaque marqueur et après la première lisière : {after}."
         )
     return (
-        f"Placez {len(sizes)} marqueurs, le premier au début du rang, {_spacing(sizes)}. "
+        f"Placez {len(sizes)} marqueurs, le premier au début du rang, {spacing}. "
         f"Avant chaque marqueur : {before}. Après chaque marqueur : {after}."
     )
 
 
-def _spacing(sizes: Sequence[int]) -> str:
+def _spacing(sizes: Sequence[int], end: str) -> str:
     if len(set(sizes)) == 1:
         return f"un toutes les {sizes[0]}{NBSP}m"
     *others, last = sizes
-    return f"en comptant {', '.join(map(str, others))} puis {last}{NBSP}m"
+    return f"en comptant {', '.join(map(str, others))} puis {last}{NBSP}m {end}"
 
 
 def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:

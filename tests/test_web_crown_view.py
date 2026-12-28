@@ -145,7 +145,8 @@ def test_the_markers_carry_the_mirrored_decreases() -> None:
         "Placez 4 marqueurs, le premier au début du rang, un toutes les 23 m. "
         "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, ssk."
     )
-    assert "en comptant 22, 23, 22 puis 23 m" in _placement(_view(90))
+    assert "en comptant 22, 23, 22 puis 23 m jusqu’à la fin du rang" in _placement(_view(90))
+    assert "puis 23 m jusqu’à la dernière lisière" in _placement(_view(90, flat=True))
 
 
 def test_flat_markers_leave_the_selvedges_out() -> None:
@@ -156,11 +157,14 @@ def test_flat_markers_leave_the_selvedges_out() -> None:
     )
 
 
-def test_both_decreases_are_explained_with_their_slant() -> None:
-    text = _view(92).help
+def test_each_decrease_is_explained_with_its_own_slant() -> None:
+    text = _view(92).decreases_help.replace("\u00a0", " ")
 
-    assert "penche à droite" in text
-    assert "penche à gauche" in text
+    assert text == (
+        "« 2 ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
+        "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, "
+        "puis tricotez-les ensemble par le brin arrière, la diminution penche à gauche."
+    )
 
 
 @pytest.mark.parametrize("flat", [False, True])

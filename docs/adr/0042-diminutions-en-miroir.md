@@ -14,7 +14,8 @@ Décisions d’Isabelle du 28/12/2026, sur schéma.
 2. **Quart.** Le rang commence sur une ligne. D’une ligne à la suivante : 1 m, `ssk`, le milieu, `k2tog`, 1 m.
 3. **Reste.** Il se répartit entre les 4 quarts par la formule de l’ADR 0019, avec 4 au lieu de 8. En côtes 2/2, les quarts sont toujours égaux.
 4. **Inchangé.** 8 diminutions par rang, rythme, nombre de rangs, comptes, seuils, et `k2tog` partout au dernier rang.
-5. **À plat.** Même placement hors lisières, `ssk` et `k2tog` à l’endroit seulement.
+5. **Rang d’ajustement.** Il garde sa répartition (ADR 0025).
+6. **À plat.** Même placement hors lisières, `ssk` et `k2tog` à l’endroit seulement.
 
 `ssk` entre dans les opérations du domaine : il consomme 2 mailles et en produit 1. `verify` l’accepte aussi.
 
