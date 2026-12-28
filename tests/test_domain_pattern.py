@@ -160,3 +160,10 @@ def test_example_with_error_at_round_33_is_a_pattern() -> None:
     assert pattern.rounds[-1].start == 33
     assert pattern.rounds[-1].stated_count == 89
     assert pattern.rounds[-1].location == SourceLocation(page=2, line=14)
+
+
+def test_a_round_knows_how_many_stitches_it_decreases() -> None:
+    round_ = Round(start=1, ops=(Work(work=9), Stitch.K2TOG, Work(work=10), Stitch.K2TOG))
+
+    assert round_.decreases == 2
+    assert Round(start=1, ops=(Work(work=9),)).decreases == 0

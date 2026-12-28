@@ -96,6 +96,8 @@ a { color: var(--accent); }
 .step .callout { margin-top: 8px; }
 
 /* Rang */
+.rhythm { display: grid; gap: 8px; margin-top: 4px; }
+.rhythm dt { font-weight: 700; }
 .rounds { padding: 0; list-style: none; }
 .round { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--border-soft); }
 .round__number { font-weight: 700; }

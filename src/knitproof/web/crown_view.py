@@ -20,6 +20,11 @@ _FLAT_HELP = (
     "chaque bout ; « reste » les compte."
 )
 
+_UNEVEN_HELP = (
+    "Les mailles ne se partagent pas en parts égales entre les diminutions : certaines parts ont "
+    "une maille de plus, réparties pour que le bonnet reste régulier."
+)
+
 
 class RoundLine(BaseModel):
     """Un rang de la calotte ; `left` ne s’écrit que s’il a diminué."""
@@ -31,17 +36,58 @@ class RoundLine(BaseModel):
     left: int | None
 
 
-class CrownView(BaseModel):
+class SummaryLine(BaseModel):
+    """Une ligne du résumé : les rangs, et ce qu’on y fait."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    rounds: str
+    text: str
+
+
+class CrownView(BaseModel):
+    """Le rythme des diminutions en résumé, et chaque rang pour qui veut le détail."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    summary: tuple[SummaryLine, ...]
     help: str
     rounds: tuple[RoundLine, ...]
 
 
 def crown_view(crown: Crown, *, flat: bool) -> CrownView:
+    first = crown.rounds[0].ops[1:-1] if flat else crown.rounds[0].ops
+    uneven = "" if _period(tuple(_sections(first))) == 1 else f" {_UNEVEN_HELP}"
     return CrownView(
-        help=_FLAT_HELP if flat else _ROUND_HELP,
+        summary=_summary(crown, flat),
+        help=f"{_FLAT_HELP if flat else _ROUND_HELP}{uneven}",
         rounds=tuple(_line(round_, flat) for round_ in crown.rounds),
+    )
+
+
+def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:
+    """Le rythme lu dans les rangs : un sur deux, puis chaque rang, puis « 2 ens. » partout."""
+    *regular, last = [round_ for round_ in crown.rounds if round_.stated_count is not None]
+    spaced = [round_ for i, round_ in enumerate(regular) if round_.start == 1 + 2 * i]
+    lines = [_spaced(spaced)]
+    lines += [
+        SummaryLine(rounds=f"Rang {round_.start}", text=f"encore {round_.decreases} diminutions")
+        for round_ in regular[len(spaced) :]
+    ]
+    end = ", sauf les lisières" if flat else ""
+    lines.append(
+        SummaryLine(rounds=f"Rang {last.start}", text=f"2 mailles ensemble sur tout le rang{end}")
+    )
+    return tuple(lines)
+
+
+def _spaced(rounds: Sequence[Round]) -> SummaryLine:
+    first, last = rounds[0], rounds[-1]
+    text = f"{first.decreases} diminutions réparties"
+    if first == last:
+        return SummaryLine(rounds=f"Rang {first.start}", text=text)
+    return SummaryLine(
+        rounds=f"Rangs {first.start} à {last.start}", text=f"{text}, tous les 2 rangs"
     )
 
 

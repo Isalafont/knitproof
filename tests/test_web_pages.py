@@ -249,7 +249,13 @@ def test_nothing_is_loaded_from_another_site() -> None:
 def test_the_decreases_are_written_round_by_round() -> None:
     text = _beanie()
 
-    assert "Les diminutions, rang par rang" in text
+    assert (
+        "Rangs 1 à 15 8 diminutions réparties, tous les 2 rangs "
+        "Rang 16 encore 8 diminutions "
+        "Rang 17 2 mailles ensemble sur tout le rang "
+        "Le détail, rang par rang"
+    ) in text
+    assert "certaines parts ont une maille de plus" in text
     assert "Rang 1 reste 84 m 4 fois : 9 m, 2 ens., 10 m, 2 ens." in text
     assert "Rang 17 reste 10 m 10 fois : 2 ens." in text
 

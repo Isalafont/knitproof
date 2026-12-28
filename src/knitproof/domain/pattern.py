@@ -120,6 +120,11 @@ class Round(BaseModel):
     def produces(self) -> int:
         return sum(op.produces for op in self.ops)
 
+    @property
+    def decreases(self) -> int:
+        """Les mailles que le rang fait perdre ; négatif s’il en ajoute."""
+        return self.consumes - self.produces
+
     @model_validator(mode="after")
     def _ends_after_start(self) -> Self:
         if self.end is not None and self.end < self.start:
