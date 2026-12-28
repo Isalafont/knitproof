@@ -255,9 +255,14 @@ def test_the_decreases_are_written_round_by_round() -> None:
         "Les autres rangs tout à l’endroit. Reste 28 m. "
         "Rang 16 8 diminutions, aux marqueurs. Reste 20 m. "
         "Rang 17 2 mailles ensemble sur tout le rang. Reste 10 m. "
-        "Glossaire des points 2 ens. (2 mailles ensemble)"
+        "Glossaire des points 2 ens. (2 mailles ensemble) "
+        "Piquez l’aiguille droite dans 2 mailles à la fois, comme pour une maille à l’endroit, "
+        "et tricotez-les ensemble. Il reste 1 maille, qui penche à droite. "
+        "Surjet Glissez 1 maille sur l’aiguille droite comme pour la tricoter à l’endroit, "
+        "sans la tricoter. Tricotez la maille suivante à l’endroit, puis passez la maille "
+        "glissée par-dessus. Il reste 1 maille, qui penche à gauche. "
+        "Le détail, rang par rang"
     ) in text
-    assert "Le détail, rang par rang" in text
     assert "ssk" not in text
     assert "Rang 1 reste 84 m 4 fois : 1 m, surjet, 17 m, 2 ens., 1 m" in text
     assert "Rang 17 reste 10 m 10 fois : 2 ens." in text
