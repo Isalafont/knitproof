@@ -92,6 +92,7 @@ def _open(page: Page, screen: str) -> None:
             _answer(page)
             _calculate(page)
             if screen == "decreases":
+                page.get_by_text("Glossaire des points").click()
                 page.get_by_text("Le détail, rang par rang").click()
             if screen == "origins":
                 page.get_by_text("D’où viennent les chiffres").click()

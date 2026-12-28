@@ -250,17 +250,16 @@ def test_the_decreases_are_written_round_by_round() -> None:
     text = _beanie()
 
     assert (
-        "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, ssk. "
-        "« 2 ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
-        "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, "
-        "puis tricotez-les ensemble par le brin arrière, la diminution penche à gauche. "
+        "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, surjet. "
         "Rangs 1 à 15 8 diminutions par rang, un rang sur deux dès le premier. "
         "Les autres rangs tout à l’endroit. Reste 28 m. "
         "Rang 16 8 diminutions, aux marqueurs. Reste 20 m. "
         "Rang 17 2 mailles ensemble sur tout le rang. Reste 10 m. "
-        "Le détail, rang par rang"
+        "Glossaire des points 2 ens. (2 mailles ensemble)"
     ) in text
-    assert "Rang 1 reste 84 m 4 fois : 1 m, ssk, 17 m, 2 ens., 1 m" in text
+    assert "Le détail, rang par rang" in text
+    assert "ssk" not in text
+    assert "Rang 1 reste 84 m 4 fois : 1 m, surjet, 17 m, 2 ens., 1 m" in text
     assert "Rang 17 reste 10 m 10 fois : 2 ens." in text
 
 

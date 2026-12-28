@@ -12,11 +12,6 @@ from knitproof.domain.crown import Crown
 from knitproof.domain.pattern import Op, Repeat, Round, Stitch, Work
 from knitproof.web.text import NBSP
 
-_DECREASES_HELP = (
-    f"« 2{NBSP}ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
-    "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, puis "
-    "tricotez-les ensemble par le brin arrière, la diminution penche à gauche."
-)
 _ROUND_HELP = f"« 9{NBSP}m » : tricotez 9 mailles à l’endroit."
 _FLAT_HELP = (
     f"{_ROUND_HELP} Vos 2 mailles de lisière se tricotent en plus de chaque rang écrit, une à "
@@ -28,9 +23,39 @@ _UNEVEN_HELP = (
     "une maille de plus, réparties pour que le bonnet reste régulier."
 )
 
-_STITCHES = {Stitch.K2TOG: f"2{NBSP}ens.", Stitch.SSK: "ssk"}
+_K2TOG = f"2{NBSP}ens."
+_SSK = "surjet"
+_STITCHES = {Stitch.K2TOG: _K2TOG, Stitch.SSK: _SSK}
 
 type Section = tuple[Work | Stitch, ...]
+
+
+class GlossaryEntry(BaseModel):
+    """Un point, et comment le tricoter."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    term: str
+    how: str
+
+
+_GLOSSARY = (
+    GlossaryEntry(
+        term=f"{_K2TOG} (2{NBSP}mailles ensemble)",
+        how=(
+            "Piquez l’aiguille droite dans 2 mailles à la fois, comme pour une maille à l’endroit, "
+            f"et tricotez-les ensemble. Il reste 1{NBSP}maille, qui penche à droite."
+        ),
+    ),
+    GlossaryEntry(
+        term="Surjet",
+        how=(
+            "Glissez 1 maille sur l’aiguille droite comme pour la tricoter à l’endroit, sans la "
+            "tricoter. Tricotez la maille suivante à l’endroit, puis passez la maille glissée "
+            f"par-dessus. Il reste 1{NBSP}maille, qui penche à gauche."
+        ),
+    ),
+)
 
 
 class RoundLine(BaseModel):
@@ -59,7 +84,7 @@ class CrownView(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     placement: str
-    decreases_help: str
+    glossary: tuple[GlossaryEntry, ...]
     summary: tuple[SummaryLine, ...]
     help: str
     rounds: tuple[RoundLine, ...]
@@ -70,7 +95,7 @@ def crown_view(crown: Crown, *, flat: bool) -> CrownView:
     uneven = "" if _period(quarters) == 1 else f" {_UNEVEN_HELP}"
     return CrownView(
         placement=_placement(quarters, flat),
-        decreases_help=_DECREASES_HELP,
+        glossary=_GLOSSARY,
         summary=_summary(crown, flat),
         help=f"{_FLAT_HELP if flat else _ROUND_HELP}{uneven}",
         rounds=tuple(_line(round_, flat) for round_ in crown.rounds),
@@ -87,7 +112,7 @@ def _placement(quarters: Sequence[Section], flat: bool) -> str:
     sizes = [sum(op.consumes for op in quarter) for quarter in quarters]
     end = "jusqu’à la dernière lisière" if flat else "jusqu’à la fin du rang"
     spacing = _spacing(sizes, end)
-    before, after = f"2{NBSP}ens., 1{NBSP}m", f"1{NBSP}m, ssk"
+    before, after = f"{_K2TOG}, 1{NBSP}m", f"1{NBSP}m, {_SSK}"
     if flat:
         return (
             f"Après la première lisière, placez {len(sizes) - 1} marqueurs, {spacing}. "
@@ -165,7 +190,7 @@ def _line(round_: Round, flat: bool) -> RoundLine:
 
 
 def _decreases(ops: Sequence[Op]) -> str:
-    """« 4 fois : 1 m, ssk, 17 m, 2 ens., 1 m », ou les quarts à la suite s’ils sont inégaux."""
+    """« 4 fois : 1 m, surjet, 17 m, 2 ens., 1 m », ou les quarts à la suite s’ils sont inégaux."""
     sections = _sections(ops)
     size = _period(sections)
     if size == len(sections):
@@ -175,7 +200,7 @@ def _decreases(ops: Sequence[Op]) -> str:
 
 
 def _grouped(sections: Sequence[Section]) -> str:
-    """Les quarts à la suite, les identiques réunis : « 3 fois (1 m, ssk, …), 1 m, ssk, … »."""
+    """Les quarts à la suite, les identiques réunis : « 3 fois (1 m, surjet, …), 1 m, … »."""
     parts: list[str] = []
     alone: list[Work | Stitch] = []
     for section, same in groupby(sections):

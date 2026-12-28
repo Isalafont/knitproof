@@ -1,6 +1,7 @@
 {# Étape (Figma : Étape). Le doute se lit dans l’étape qu’il concerne. #}
 {% from "components/callout.html" import doubt %}
 {% from "components/disclosure.html" import disclosure %}
+{% from "components/glossary.html" import glossary %}
 {% from "components/round.html" import round_line %}
 {% macro step(content) %}
 <li class="step">
@@ -8,10 +9,10 @@
   <p>{{ content.text }}</p>
   {% if content.crown %}
   <p>{{ content.crown.placement }}</p>
-  <p class="note">{{ content.crown.decreases_help }}</p>
   <dl class="rhythm">
     {% for line in content.crown.summary %}<div><dt>{{ line.rounds }}</dt><dd>{{ line.text }} <span class="round__left">Reste {{ line.left }} m.</span></dd></div>{% endfor %}
   </dl>
+  {{ glossary(content.crown.glossary) }}
   {% call disclosure("Le détail, rang par rang") %}
     <p class="note">{{ content.crown.help }}</p>
     <ol class="rounds">

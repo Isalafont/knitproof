@@ -24,13 +24,13 @@ def test_the_crown_of_the_example() -> None:
     found = _texts(_view(92))
 
     assert found[:3] == [
-        (1, "4 fois : 1 m, ssk, 17 m, 2 ens., 1 m", 84),
+        (1, "4 fois : 1 m, surjet, 17 m, 2 ens., 1 m", 84),
         (2, "tout à l’endroit", None),
-        (3, "4 fois : 1 m, ssk, 15 m, 2 ens., 1 m", 76),
+        (3, "4 fois : 1 m, surjet, 15 m, 2 ens., 1 m", 76),
     ]
     assert found[-3:] == [
-        (15, "4 fois : 1 m, ssk, 3 m, 2 ens., 1 m", 28),
-        (16, "4 fois : 1 m, ssk, 1 m, 2 ens., 1 m", 20),
+        (15, "4 fois : 1 m, surjet, 3 m, 2 ens., 1 m", 28),
+        (16, "4 fois : 1 m, surjet, 1 m, 2 ens., 1 m", 20),
         (17, "10 fois : 2 ens.", 10),
     ]
 
@@ -105,14 +105,14 @@ def test_unequal_parts_are_explained_only_when_they_happen() -> None:
 
 
 def test_an_even_split_is_one_group() -> None:
-    assert _texts(_view(88))[0] == (1, "4 fois : 1 m, ssk, 16 m, 2 ens., 1 m", 80)
+    assert _texts(_view(88))[0] == (1, "4 fois : 1 m, surjet, 16 m, 2 ens., 1 m", 80)
 
 
 def test_flat_rows_leave_out_the_selvedges_and_purl_back() -> None:
     view = _view(92, flat=True)
 
     assert _texts(view)[:2] == [
-        (1, "4 fois : 1 m, ssk, 17 m, 2 ens., 1 m", 86),
+        (1, "4 fois : 1 m, surjet, 17 m, 2 ens., 1 m", 86),
         (2, "tout à l’envers", None),
     ]
     assert "2 mailles de lisière" in view.help
@@ -123,7 +123,7 @@ def test_flat_rows_leave_out_the_selvedges_and_purl_back() -> None:
 def test_unequal_quarters_run_on_without_splitting_the_stitches_of_a_line() -> None:
     assert _texts(_view(90))[0] == (
         1,
-        "2 fois : 1 m, ssk, 16 m, 2 ens., 2 m, ssk, 17 m, 2 ens., 1 m",
+        "2 fois : 1 m, surjet, 16 m, 2 ens., 2 m, surjet, 17 m, 2 ens., 1 m",
         82,
     )
 
@@ -131,7 +131,7 @@ def test_unequal_quarters_run_on_without_splitting_the_stitches_of_a_line() -> N
 def test_equal_quarters_are_gathered() -> None:
     assert _texts(_view(89))[0] == (
         1,
-        "3 fois (1 m, ssk, 16 m, 2 ens., 1 m), 1 m, ssk, 17 m, 2 ens., 1 m",
+        "3 fois (1 m, surjet, 16 m, 2 ens., 1 m), 1 m, surjet, 17 m, 2 ens., 1 m",
         81,
     )
 
@@ -143,7 +143,7 @@ def _placement(view: CrownView) -> str:
 def test_the_markers_carry_the_mirrored_decreases() -> None:
     assert _placement(_view(92)) == (
         "Placez 4 marqueurs, le premier au début du rang, un toutes les 23 m. "
-        "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, ssk."
+        "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, surjet."
     )
     assert "en comptant 22, 23, 22 puis 23 m jusqu’à la fin du rang" in _placement(_view(90))
     assert "puis 23 m jusqu’à la dernière lisière" in _placement(_view(90, flat=True))
@@ -153,18 +153,28 @@ def test_flat_markers_leave_the_selvedges_out() -> None:
     assert _placement(_view(92, flat=True)) == (
         "Après la première lisière, placez 3 marqueurs, un toutes les 23 m. "
         "Avant chaque marqueur et avant la dernière lisière : 2 ens., 1 m. "
-        "Après chaque marqueur et après la première lisière : 1 m, ssk."
+        "Après chaque marqueur et après la première lisière : 1 m, surjet."
     )
 
 
-def test_each_decrease_is_explained_with_its_own_slant() -> None:
-    text = _view(92).decreases_help.replace("\u00a0", " ")
+def test_the_glossary_tells_how_to_knit_each_decrease() -> None:
+    entries = [
+        (e.term.replace("\u00a0", " "), e.how.replace("\u00a0", " ")) for e in _view(92).glossary
+    ]
 
-    assert text == (
-        "« 2 ens. » : 2 mailles ensemble à l’endroit, la diminution penche à droite. "
-        "« ssk » : glissez 2 mailles l’une après l’autre comme pour les tricoter à l’endroit, "
-        "puis tricotez-les ensemble par le brin arrière, la diminution penche à gauche."
-    )
+    assert entries == [
+        (
+            "2 ens. (2 mailles ensemble)",
+            "Piquez l’aiguille droite dans 2 mailles à la fois, comme pour une maille à "
+            "l’endroit, et tricotez-les ensemble. Il reste 1 maille, qui penche à droite.",
+        ),
+        (
+            "Surjet",
+            "Glissez 1 maille sur l’aiguille droite comme pour la tricoter à l’endroit, sans la "
+            "tricoter. Tricotez la maille suivante à l’endroit, puis passez la maille glissée "
+            "par-dessus. Il reste 1 maille, qui penche à gauche.",
+        ),
+    ]
 
 
 @pytest.mark.parametrize("flat", [False, True])
@@ -191,7 +201,7 @@ def _read(text: str) -> tuple[int, int]:
         group.strip("[]"),
     )
     parts = unfolded.split(", ")
-    decreases = {"2 ens.", "ssk"}
+    decreases = {"2 ens.", "surjet"}
     together = sum(part in decreases for part in parts)
     worked = sum(int(part.removesuffix(" m")) for part in parts if part not in decreases)
     repeats = int(times or 1)

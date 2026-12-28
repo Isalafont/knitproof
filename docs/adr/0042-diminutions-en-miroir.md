@@ -17,6 +17,8 @@ Décisions d’Isabelle du 28/12/2026, sur schéma.
 5. **Rang d’ajustement.** Il garde sa répartition (ADR 0025).
 6. **À plat.** Même placement hors lisières, `ssk` et `k2tog` à l’endroit seulement.
 
+Sur l’écran, en français : « 2 ens. » et « surjet », expliqués dans un glossaire. La version anglaise (v2) écrira tous les termes en anglais, `k2tog` et `ssk`.
+
 `ssk` entre dans les opérations du domaine : il consomme 2 mailles et en produit 1. `verify` l’accepte aussi.
 
 ## Comparaison
@@ -30,9 +32,8 @@ Lus le 28/12/2026, sans en faire une source de la règle :
 
 - Une maille au milieu de la ligne : ligne plus fine, écartée sur schéma.
 - Huit points espacés, une diminution à droite puis une à gauche : pas de ligne nette.
-- Surjet simple au lieu de `ssk` : mêmes comptes ; `ssk` est le mot d’Isabelle.
+- « ssk » sur l’écran français : un terme anglais à côté de « 2 ens. ». Le glossaire décrit le surjet par maille glissée passée par-dessus ; mêmes comptes et même penchant que `ssk`.
 
 ## Conséquences
 
 - `CrownRule` refuse un nombre impair de diminutions, et un seuil de dernier rang qui laisserait moins de 6 mailles par quart.
-- L’écran place les marqueurs, puis explique les deux diminutions.
