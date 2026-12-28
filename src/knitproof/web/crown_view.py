@@ -1,4 +1,4 @@
-"""La calotte rang par rang, en mots de tricoteuse (CLA-209).
+"""La calotte rang par rang, en mots de tricoteuse (CLA-209, ADR 0042).
 
 Les rangs viennent du moteur ; cette page les regroupe (« 4 fois : … ») sans rien compter.
 """
@@ -13,7 +13,10 @@ from knitproof.domain.pattern import Op, Repeat, Round, Stitch, Work
 from knitproof.web.text import NBSP
 
 _ROUND_HELP = (
-    "« 9 m » : tricotez 9 mailles à l’endroit. « 2 ens. » : 2 mailles ensemble à l’endroit."
+    "« 9 m » : tricotez 9 mailles à l’endroit. « 2 ens. » : 2 mailles ensemble à l’endroit, la "
+    "diminution penche à droite. « ssk » : glissez 2 mailles l’une après l’autre comme pour les "
+    "tricoter à l’endroit, puis tricotez-les ensemble par le brin arrière, la diminution penche "
+    "à gauche."
 )
 _FLAT_HELP = (
     f"{_ROUND_HELP} Vos 2 mailles de lisière se tricotent en plus de chaque rang écrit, une à "
@@ -21,9 +24,13 @@ _FLAT_HELP = (
 )
 
 _UNEVEN_HELP = (
-    "Les mailles ne se partagent pas en parts égales entre les diminutions : certaines parts ont "
+    "Les mailles ne se partagent pas en parts égales entre les marqueurs : certaines parts ont "
     "une maille de plus, réparties pour que le bonnet reste régulier."
 )
+
+_STITCHES = {Stitch.K2TOG: f"2{NBSP}ens.", Stitch.SSK: "ssk"}
+
+type Section = tuple[Work | Stitch, ...]
 
 
 class RoundLine(BaseModel):
@@ -47,23 +54,53 @@ class SummaryLine(BaseModel):
 
 
 class CrownView(BaseModel):
-    """Le rythme des diminutions en résumé, et chaque rang pour qui veut le détail."""
+    """La place et le rythme des diminutions, et chaque rang pour qui veut le détail."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    placement: str
     summary: tuple[SummaryLine, ...]
     help: str
     rounds: tuple[RoundLine, ...]
 
 
 def crown_view(crown: Crown, *, flat: bool) -> CrownView:
-    first = crown.rounds[0].ops[1:-1] if flat else crown.rounds[0].ops
-    uneven = "" if _period(tuple(_sections(first))) == 1 else f" {_UNEVEN_HELP}"
+    quarters = _sections(_inner_ops(crown.rounds[0], flat))
+    uneven = "" if _period(quarters) == 1 else f" {_UNEVEN_HELP}"
     return CrownView(
+        placement=_placement(quarters, flat),
         summary=_summary(crown, flat),
         help=f"{_FLAT_HELP if flat else _ROUND_HELP}{uneven}",
         rounds=tuple(_line(round_, flat) for round_ in crown.rounds),
     )
+
+
+def _inner_ops(round_: Round, flat: bool) -> tuple[Op, ...]:
+    """Le rang sans ses lisières."""
+    return round_.ops[1:-1] if flat else round_.ops
+
+
+def _placement(quarters: Sequence[Section], flat: bool) -> str:
+    """Où poser les marqueurs, et les deux diminutions en miroir qui les entourent (ADR 0042)."""
+    sizes = [sum(op.consumes for op in quarter) for quarter in quarters]
+    before, after = f"2{NBSP}ens., 1{NBSP}m", f"1{NBSP}m, ssk"
+    if flat:
+        return (
+            f"Après la première lisière, placez {len(sizes) - 1} marqueurs, {_spacing(sizes)}. "
+            f"Avant chaque marqueur et avant la dernière lisière : {before}. "
+            f"Après chaque marqueur et après la première lisière : {after}."
+        )
+    return (
+        f"Placez {len(sizes)} marqueurs, le premier au début du rang, {_spacing(sizes)}. "
+        f"Avant chaque marqueur : {before}. Après chaque marqueur : {after}."
+    )
+
+
+def _spacing(sizes: Sequence[int]) -> str:
+    if len(set(sizes)) == 1:
+        return f"un toutes les {sizes[0]}{NBSP}m"
+    *others, last = sizes
+    return f"en comptant {', '.join(map(str, others))} puis {last}{NBSP}m"
 
 
 def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:
@@ -72,7 +109,7 @@ def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:
     spaced = [round_ for i, round_ in enumerate(regular) if round_.start == 1 + 2 * i]
     lines = [_spaced(spaced, flat)]
     lines += [
-        _summary_line(round_, f"{round_.decreases} diminutions réparties")
+        _summary_line(round_, f"{round_.decreases} diminutions, aux marqueurs")
         for round_ in regular[len(spaced) :]
     ]
     lines.append(_summary_line(last, _last_text(last, flat)))
@@ -82,7 +119,7 @@ def _summary(crown: Crown, flat: bool) -> tuple[SummaryLine, ...]:
 def _spaced(rounds: Sequence[Round], flat: bool) -> SummaryLine:
     first, last = rounds[0], rounds[-1]
     if first == last:
-        return _summary_line(first, f"{first.decreases} diminutions réparties")
+        return _summary_line(first, f"{first.decreases} diminutions, aux marqueurs")
     others = "à l’envers" if flat else "à l’endroit"
     return SummaryLine(
         rounds=f"Rangs {first.start} à {last.start}",
@@ -104,24 +141,28 @@ def _left(round_: Round) -> int:
 
 def _last_text(last: Round, flat: bool) -> str:
     """« 2 ens. » partout ; une maille seule ou les lisières se tricotent à part."""
-    ops = last.ops[1:-1] if flat else last.ops
-    alone = ", la dernière maille seule à l’endroit" if isinstance(ops[-1], Work) else ""
+    alone = (
+        ", la dernière maille seule à l’endroit"
+        if isinstance(_inner_ops(last, flat)[-1], Work)
+        else ""
+    )
     selvedges = ", sauf les lisières" if flat else ""
     return f"2 mailles ensemble sur tout le rang{selvedges}{alone}"
 
 
 def _line(round_: Round, flat: bool) -> RoundLine:
-    ops = round_.ops[1:-1] if flat else round_.ops
     if round_.stated_count is None:
         # À plat, les rangs sans diminution sont sur l’envers du jersey (ADR 0028).
         text = "tout à l’envers" if flat else "tout à l’endroit"
         return RoundLine(number=round_.start, text=text, left=None)
-    return RoundLine(number=round_.start, text=_decreases(ops), left=round_.stated_count)
+    return RoundLine(
+        number=round_.start, text=_decreases(_inner_ops(round_, flat)), left=round_.stated_count
+    )
 
 
 def _decreases(ops: Sequence[Op]) -> str:
-    """« 4 fois : 9 m, 2 ens., 10 m, 2 ens. », ou les groupes à la suite s’ils sont inégaux."""
-    sections = tuple(_sections(ops))
+    """« 4 fois : 1 m, ssk, 17 m, 2 ens., 1 m », ou les quarts à la suite s’ils sont inégaux."""
+    sections = _sections(ops)
     size = _period(sections)
     if size == len(sections):
         return _grouped(sections)
@@ -129,15 +170,33 @@ def _decreases(ops: Sequence[Op]) -> str:
     return f"{len(sections) // size} fois : " + (f"[{group}]" if "(" in group else group)
 
 
-def _grouped(sections: Sequence[str]) -> str:
-    """Les sections à la suite, les identiques réunies : « 3 fois (9 m, 2 ens.), 10 m, 2 ens. »."""
-    groups = [(section, len(list(same))) for section, same in groupby(sections)]
-    return ", ".join(
-        section if times == 1 else f"{times} fois ({section})" for section, times in groups
-    )
+def _grouped(sections: Sequence[Section]) -> str:
+    """Les quarts à la suite, les identiques réunis : « 3 fois (1 m, ssk, …), 1 m, ssk, … »."""
+    parts: list[str] = []
+    alone: list[Work | Stitch] = []
+    for section, same in groupby(sections):
+        times = len(list(same))
+        if times == 1:
+            alone.extend(section)
+            continue
+        parts += _written(alone)
+        alone = []
+        parts.append(f"{times} fois ({', '.join(_written(section))})")
+    return ", ".join([*parts, *_written(alone)])
 
 
-def _period(sections: Sequence[str]) -> int:
+def _written(ops: Iterable[Work | Stitch]) -> list[str]:
+    """Les mots d’une suite d’opérations ; « 1 m, 1 m » autour d’un marqueur devient « 2 m »."""
+    words: list[str] = []
+    for is_work, group in groupby(ops, key=lambda op: isinstance(op, Work)):
+        if is_work:
+            words.append(f"{sum(op.consumes for op in group)}{NBSP}m")
+        else:
+            words += [_STITCHES[op] for op in group if isinstance(op, Stitch)]
+    return words
+
+
+def _period(sections: Sequence[Section]) -> int:
     """La longueur du plus petit groupe qui, répété, redonne le rang entier."""
     total = len(sections)
     return next(
@@ -147,23 +206,22 @@ def _period(sections: Sequence[str]) -> int:
     )
 
 
-def _sections(ops: Sequence[Op]) -> Iterator[str]:
-    """Le rang coupé après chaque diminution."""
-    current: list[str] = []
-    for op in _flattened(ops):
-        if isinstance(op, Work):
-            current.append(f"{op.work}{NBSP}m")
-            continue
-        yield ", ".join([*current, f"2{NBSP}ens."])
-        current = []
-    if current:
-        yield ", ".join(current)
+def _sections(ops: Iterable[Op]) -> tuple[Section, ...]:
+    """Les parts du rang, telles que le moteur les répète : un quart par ligne de diminutions."""
+    return tuple(section for op in ops for section in _repeated(op))
 
 
-def _flattened(ops: Iterable[Op]) -> Iterator[Work | Stitch]:
-    for op in ops:
-        if isinstance(op, Repeat):
-            for _ in range(op.repeat.times):
-                yield from _flattened(op.repeat.body)
-        else:
-            yield op
+def _repeated(op: Op) -> Iterator[Section]:
+    if not isinstance(op, Repeat):
+        yield (op,)
+        return
+    for _ in range(op.repeat.times):
+        yield tuple(inner for part in op.repeat.body for inner in _flattened(part))
+
+
+def _flattened(op: Op) -> Iterator[Work | Stitch]:
+    if not isinstance(op, Repeat):
+        yield op
+        return
+    for section in _repeated(op):
+        yield from section

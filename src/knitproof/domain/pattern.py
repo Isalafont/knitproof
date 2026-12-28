@@ -20,12 +20,13 @@ class Stitch(StrEnum):
     """Opération simple, écrite nue en YAML."""
 
     K2TOG = "k2tog"
+    SSK = "ssk"
     M1 = "m1"
 
     @property
     def consumes(self) -> int:
         match self:
-            case Stitch.K2TOG:
+            case Stitch.K2TOG | Stitch.SSK:
                 return 2
             case Stitch.M1:
                 return 0

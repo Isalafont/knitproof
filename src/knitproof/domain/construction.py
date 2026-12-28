@@ -23,6 +23,15 @@ class CrownRule(SourcedEntry):
             raise ValueError("last_round_below ne peut pas dépasser min_cast_on")
         return self
 
+    @model_validator(mode="after")
+    def _decreases_fit_in_mirrored_pairs(self) -> Self:
+        """Une paire prend 6 mailles : 2 au milieu de la ligne, 2 par diminution (ADR 0042)."""
+        if self.decreases_per_round % 2:
+            raise ValueError("decreases_per_round doit être pair")
+        if self.last_round_below < 3 * self.decreases_per_round:
+            raise ValueError("last_round_below ne laisse pas 6 mailles par paire de diminutions")
+        return self
+
 
 class MagicLoopAdvice(SourcedEntry):
     """Câble conseillé pour le magic loop (ADR 0023 §6) : un conseil, jamais une règle calculée."""

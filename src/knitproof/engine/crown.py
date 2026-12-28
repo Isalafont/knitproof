@@ -1,4 +1,4 @@
-"""Calotte en rond : diminutions réparties, rythme et dernier rang (CLA-68, ADR 0019).
+"""Calotte en rond : diminutions en miroir, rythme et dernier rang (CLA-68, ADR 0019 et 0042).
 
 Les seuils viennent de `CrownRule`, lu par `app` et passé ici.
 """
@@ -14,7 +14,8 @@ from knitproof.engine.cast_on import FLAT_SELVEDGES
 
 EVERY_OTHER_ROUND = 2
 FLAT_EVERY_ROUND_LAST = 1  # à plat, seul le dernier rang diminue hors rythme (ADR 0028)
-
+MIRRORED_PAIR = (Stitch.SSK, Stitch.K2TOG)  # après une ligne, puis avant la suivante (ADR 0042)
+LINE_EDGE = 1  # maille de chaque côté de la ligne, soit 2 entre les diminutions (ADR 0042)
 
 LONE_STITCH_WARNING = (
     "montage impair : une maille seule reste au dernier rang, à l’endroit"  # ADR 0019, règle 5
@@ -93,15 +94,28 @@ def _regular_decrease_rounds(stitches: int, rule: CrownRule) -> int:
     return rounds
 
 
-def _decrease_round(number: int, count: int, sections: int) -> tuple[Round, int]:
-    remainder = count % sections
+def _decrease_round(number: int, count: int, decreases: int) -> tuple[Round, int]:
+    """Un quart par ligne de deux diminutions en miroir ; le reste se répartit (ADR 0042)."""
+    lines = decreases // len(MIRRORED_PAIR)
+    remainder = count % lines
     sizes = [
-        count // sections + (i + 1) * remainder // sections - i * remainder // sections
-        for i in range(sections)
+        count // lines + (i + 1) * remainder // lines - i * remainder // lines for i in range(lines)
     ]
-    after = count - sections
-    round_ = Round(start=number, ops=_compact(sizes), stated_count=after)
-    return round_, after
+    ops = tuple(
+        Repeat(repeat=RepeatBlock(body=_quarter(size), times=len(list(same))))
+        for size, same in groupby(sizes)
+    )
+    after = count - decreases
+    return Round(start=number, ops=ops, stated_count=after), after
+
+
+def _quarter(size: int) -> tuple[Op, ...]:
+    """D’une ligne à la suivante : « 1 m, ssk, … , k2tog, 1 m », sans milieu à 6 mailles."""
+    after_line, before_line = MIRRORED_PAIR
+    middle = size - 2 * LINE_EDGE - after_line.consumes - before_line.consumes
+    worked = (Work(work=middle),) if middle else ()
+    edge = Work(work=LINE_EDGE)
+    return (edge, after_line, *worked, before_line, edge)
 
 
 def _last_round(number: int, count: int) -> tuple[Round, int]:
@@ -112,19 +126,6 @@ def _last_round(number: int, count: int) -> tuple[Round, int]:
         ops.append(Work(work=alone))
     after = pairs + alone
     return Round(start=number, ops=tuple(ops), stated_count=after), after
-
-
-def _compact(sizes: list[int]) -> tuple[Op, ...]:
-    ops: list[Op] = []
-    for size, group in groupby(sizes):
-        worked = size - Stitch.K2TOG.consumes
-        section: tuple[Op, ...] = (Work(work=worked), Stitch.K2TOG)
-        times = len(list(group))
-        if times > 1:
-            ops.append(Repeat(repeat=RepeatBlock(body=section, times=times)))
-        else:
-            ops.extend(section)
-    return tuple(ops)
 
 
 def _too_small(stitches: int, rule: CrownRule) -> CrownReview:

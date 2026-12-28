@@ -63,9 +63,15 @@ def test_yaml_shapes_are_parsed() -> None:
     assert (op.consumes, op.produces) == (99, 90)
 
 
+def test_ssk_takes_two_stitches_and_leaves_one() -> None:
+    op = OP_ADAPTER.validate_python("ssk")
+
+    assert (op.consumes, op.produces) == (2, 1)
+
+
 @pytest.mark.parametrize(
     "raw",
-    ["ssk", {"work": 3, "extra": 1}, {"foo": 1}, 3],
+    ["sk2p", {"work": 3, "extra": 1}, {"foo": 1}, 3],
 )
 def test_unknown_operation_is_rejected(raw: object) -> None:
     with pytest.raises(ValidationError):
@@ -141,7 +147,7 @@ def test_pattern_without_rounds_is_rejected() -> None:
 
 def test_pattern_with_an_unknown_operation_is_rejected() -> None:
     with pytest.raises(ValidationError):
-        Pattern.model_validate({"cast_on": 10, "rounds": [{"start": 1, "ops": ["ssk"]}]})
+        Pattern.model_validate({"cast_on": 10, "rounds": [{"start": 1, "ops": ["sk2p"]}]})
 
 
 def test_pattern_with_an_extra_key_in_work_is_rejected() -> None:

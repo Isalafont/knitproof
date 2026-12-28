@@ -1,4 +1,4 @@
-"""Calotte en rond, selon l’ADR 0019 (CLA-68)."""
+"""Calotte en rond, selon les ADR 0019 et 0042 (CLA-68, CLA-209)."""
 
 import datetime
 
@@ -47,10 +47,11 @@ def test_the_crown_table_of_adr_0019(
     assert simulate(Pattern(cast_on=stitches, rounds=crown.rounds)).counts[-1].stitches == remaining
 
 
-def test_the_first_round_of_88_stitches_decreases_in_8_sections_of_11() -> None:
+def test_the_first_round_of_88_stitches_mirrors_its_decreases_on_4_lines() -> None:
     crown = crown_plan(88, RULE)
+    quarter = ({"work": 1}, "ssk", {"work": 16}, "k2tog", {"work": 1})
 
-    assert crown.rounds[0].ops == _ops({"repeat": {"body": ({"work": 9}, "k2tog"), "times": 8}})
+    assert crown.rounds[0].ops == _ops({"repeat": {"body": quarter, "times": 4}})
     assert crown.rounds[0].stated_count == 80
 
 
@@ -81,8 +82,16 @@ def test_the_last_three_rounds_all_decrease() -> None:
     assert all(Stitch.K2TOG in _flat(r) for r in crown.rounds[-3:])
 
 
-def test_the_remainder_is_spread_between_the_sections() -> None:
-    # 91 = 8 x 11 + 3 : sections de 11 ou 12 mailles, 3 de 12.
+def test_a_quarter_of_6_stitches_has_nothing_between_its_decreases() -> None:
+    crown = crown_plan(32, RULE)
+    quarter = ({"work": 1}, "ssk", "k2tog", {"work": 1})
+
+    assert crown.rounds[1].ops == _ops({"repeat": {"body": quarter, "times": 4}})
+    assert crown.rounds[1].stated_count == 16
+
+
+def test_the_remainder_is_spread_between_the_quarters() -> None:
+    # 91 = 4 x 22 + 3 : quarts de 22 ou 23 mailles, 3 de 23.
     first = crown_plan(91, RULE).rounds[0]
 
     assert sum(_flat_work(first)) + 2 * 8 == 91

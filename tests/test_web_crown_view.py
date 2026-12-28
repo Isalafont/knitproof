@@ -1,4 +1,4 @@
-"""Les diminutions écrites rang par rang (CLA-209, règles de l’ADR 0019)."""
+"""Les diminutions écrites rang par rang (CLA-209, règles des ADR 0019 et 0042)."""
 
 import re
 
@@ -24,13 +24,13 @@ def test_the_crown_of_the_example() -> None:
     found = _texts(_view(92))
 
     assert found[:3] == [
-        (1, "4 fois : 9 m, 2 ens., 10 m, 2 ens.", 84),
+        (1, "4 fois : 1 m, ssk, 17 m, 2 ens., 1 m", 84),
         (2, "tout à l’endroit", None),
-        (3, "4 fois : 8 m, 2 ens., 9 m, 2 ens.", 76),
+        (3, "4 fois : 1 m, ssk, 15 m, 2 ens., 1 m", 76),
     ]
     assert found[-3:] == [
-        (15, "4 fois : 2 m, 2 ens., 3 m, 2 ens.", 28),
-        (16, "4 fois : 1 m, 2 ens., 2 m, 2 ens.", 20),
+        (15, "4 fois : 1 m, ssk, 3 m, 2 ens., 1 m", 28),
+        (16, "4 fois : 1 m, ssk, 1 m, 2 ens., 1 m", 20),
         (17, "10 fois : 2 ens.", 10),
     ]
 
@@ -47,7 +47,7 @@ def test_the_rhythm_of_the_example() -> None:
             "Les autres rangs tout à l’endroit.",
             28,
         ),
-        ("Rang 16", "8 diminutions réparties.", 20),
+        ("Rang 16", "8 diminutions, aux marqueurs.", 20),
         ("Rang 17", "2 mailles ensemble sur tout le rang.", 10),
     ]
 
@@ -66,8 +66,8 @@ def test_the_flat_rhythm_decreases_on_right_side_rows_only() -> None:
 
 def test_the_smallest_crown_has_no_rhythm_to_repeat() -> None:
     assert _summary(_view(32)) == [
-        ("Rang 1", "8 diminutions réparties.", 24),
-        ("Rang 2", "8 diminutions réparties.", 16),
+        ("Rang 1", "8 diminutions, aux marqueurs.", 24),
+        ("Rang 2", "8 diminutions, aux marqueurs.", 16),
         ("Rang 3", "2 mailles ensemble sur tout le rang.", 8),
     ]
 
@@ -100,19 +100,19 @@ def test_the_summary_alone_gives_the_same_counts(stitches: int, flat: bool) -> N
 
 
 def test_unequal_parts_are_explained_only_when_they_happen() -> None:
-    assert "une maille de plus" in _view(92).help
-    assert "une maille de plus" not in _view(88).help
+    assert "une maille de plus" in _view(90).help
+    assert "une maille de plus" not in _view(92).help
 
 
 def test_an_even_split_is_one_group() -> None:
-    assert _texts(_view(88))[0] == (1, "8 fois : 9 m, 2 ens.", 80)
+    assert _texts(_view(88))[0] == (1, "4 fois : 1 m, ssk, 16 m, 2 ens., 1 m", 80)
 
 
 def test_flat_rows_leave_out_the_selvedges_and_purl_back() -> None:
     view = _view(92, flat=True)
 
     assert _texts(view)[:2] == [
-        (1, "4 fois : 9 m, 2 ens., 10 m, 2 ens.", 86),
+        (1, "4 fois : 1 m, ssk, 17 m, 2 ens., 1 m", 86),
         (2, "tout à l’envers", None),
     ]
     assert "2 mailles de lisière" in view.help
@@ -120,8 +120,47 @@ def test_flat_rows_leave_out_the_selvedges_and_purl_back() -> None:
     assert "lisière" not in _view(92).help
 
 
-def test_equal_groups_are_gathered() -> None:
-    assert _texts(_view(90))[0] == (1, "2 fois : [3 fois (9 m, 2 ens.), 10 m, 2 ens.]", 82)
+def test_unequal_quarters_run_on_without_splitting_the_stitches_of_a_line() -> None:
+    assert _texts(_view(90))[0] == (
+        1,
+        "2 fois : 1 m, ssk, 16 m, 2 ens., 2 m, ssk, 17 m, 2 ens., 1 m",
+        82,
+    )
+
+
+def test_equal_quarters_are_gathered() -> None:
+    assert _texts(_view(89))[0] == (
+        1,
+        "3 fois (1 m, ssk, 16 m, 2 ens., 1 m), 1 m, ssk, 17 m, 2 ens., 1 m",
+        81,
+    )
+
+
+def _placement(view: CrownView) -> str:
+    return view.placement.replace("\u00a0", " ")
+
+
+def test_the_markers_carry_the_mirrored_decreases() -> None:
+    assert _placement(_view(92)) == (
+        "Placez 4 marqueurs, le premier au début du rang, un toutes les 23 m. "
+        "Avant chaque marqueur : 2 ens., 1 m. Après chaque marqueur : 1 m, ssk."
+    )
+    assert "en comptant 22, 23, 22 puis 23 m" in _placement(_view(90))
+
+
+def test_flat_markers_leave_the_selvedges_out() -> None:
+    assert _placement(_view(92, flat=True)) == (
+        "Après la première lisière, placez 3 marqueurs, un toutes les 23 m. "
+        "Avant chaque marqueur et avant la dernière lisière : 2 ens., 1 m. "
+        "Après chaque marqueur et après la première lisière : 1 m, ssk."
+    )
+
+
+def test_both_decreases_are_explained_with_their_slant() -> None:
+    text = _view(92).help
+
+    assert "penche à droite" in text
+    assert "penche à gauche" in text
 
 
 @pytest.mark.parametrize("flat", [False, True])
@@ -148,7 +187,8 @@ def _read(text: str) -> tuple[int, int]:
         group.strip("[]"),
     )
     parts = unfolded.split(", ")
-    together = parts.count("2 ens.")
-    worked = sum(int(part.removesuffix(" m")) for part in parts if part != "2 ens.")
+    decreases = {"2 ens.", "ssk"}
+    together = sum(part in decreases for part in parts)
+    worked = sum(int(part.removesuffix(" m")) for part in parts if part not in decreases)
     repeats = int(times or 1)
     return repeats * (worked + 2 * together), repeats * (worked + together)
