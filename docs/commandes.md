@@ -135,6 +135,7 @@ La page s’ouvre sur `http://127.0.0.1:8000`. Elle pose cinq questions et propo
 
 - Sans rangs saisis, un échantillon de 20 à 24 mailles pour 10 cm reçoit les 30 rangs pour 10 cm de DROPS Children 49-25, signalés « Rangs estimés ». Hors de cette plage, la page donne le montage et demande les rangs.
 - Des aiguilles droites donnent un bonnet à plat : lisières comprises dans le montage, corps fini par un rang envers, couture.
+- L’étape « Calotte » déplie les diminutions rang par rang, telles que le moteur les place ([ADR 0019](adr/0019-calotte-du-bonnet.md)).
 - Le tour de tête et les hauteurs s’écrivent en cm, à la virgule ou au point, avec une décimale au plus.
 
 `tests/test_web_browser.py` ouvre la page dans un vrai navigateur : clavier, axe-core, largeur de 320 px, texte à 200 %, taille des cibles. Il utilise le Chrome installé, ou le navigateur que désigne `KNITPROOF_BROWSER` (chemin de l’exécutable). Sans navigateur, ces tests sont sautés en local et échouent en CI.

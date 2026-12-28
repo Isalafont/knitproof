@@ -19,6 +19,7 @@ Un fichier par composant dans `src/knitproof/web/templates/components/`, un styl
 | Encadré (Doute, Erreur) | `callout.html` |
 | Montage | `cast_on.html` |
 | Étape | `step.html` |
+| Rang (ajouté après la maquette, 28/12/2026) | `round.html` |
 | Pastille | `pill.html` |
 | Ligne d’origine | `origin_line.html` |
 | Dépliant | `disclosure.html` |

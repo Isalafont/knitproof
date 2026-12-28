@@ -1,9 +1,19 @@
 {# Étape (Figma : Étape). Le doute se lit dans l’étape qu’il concerne. #}
 {% from "components/callout.html" import doubt %}
+{% from "components/disclosure.html" import disclosure %}
+{% from "components/round.html" import round_line %}
 {% macro step(content) %}
 <li class="step">
   <h3 class="step__title">{{ content.title }}</h3>
   <p>{{ content.text }}</p>
+  {% if content.crown %}
+  {% call disclosure("Les diminutions, rang par rang") %}
+    <p class="note">{{ content.crown.help }}</p>
+    <ol class="rounds">
+      {% for line in content.crown.rounds %}{{ round_line(line) }}{% endfor %}
+    </ol>
+  {% endcall %}
+  {% endif %}
   {% for callout in content.callouts %}{{ doubt(callout) }}{% endfor %}
 </li>
 {% endmacro %}

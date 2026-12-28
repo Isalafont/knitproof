@@ -18,7 +18,7 @@ from knitproof.web.server import app
 
 PHONE, NARROW, TABLET = 390, 320, 820
 AXE = files("axe_playwright_python").joinpath("axe.min.js").read_text(encoding="utf-8")
-SCREENS = ["form", "model", "errors", "result", "origins", "question"]
+SCREENS = ["form", "model", "errors", "result", "decreases", "origins", "question"]
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +91,8 @@ def _open(page: Page, screen: str) -> None:
         case _:
             _answer(page)
             _calculate(page)
+            if screen == "decreases":
+                page.get_by_text("Les diminutions, rang par rang").click()
             if screen == "origins":
                 page.get_by_text("D’où viennent les chiffres").click()
 

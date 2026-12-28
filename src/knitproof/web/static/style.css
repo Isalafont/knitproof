@@ -95,6 +95,15 @@ a { color: var(--accent); }
 .step > p { color: var(--text-secondary); }
 .step .callout { margin-top: 8px; }
 
+/* Rang */
+.rounds { padding: 0; list-style: none; }
+.round { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--border-soft); }
+.round__number { font-weight: 700; }
+.round__left { color: var(--text-help); }
+.round__decreases { flex-basis: 100%; }
+.step .disclosure { margin-top: 8px; }
+.step .disclosure__content { gap: 12px; }
+
 /* Pastille */
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 0.875rem; line-height: 1.4; white-space: nowrap; }
 .pill--measurement { background: #eadbea; color: #5e2f5e; }

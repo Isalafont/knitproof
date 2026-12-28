@@ -12,6 +12,7 @@ from knitproof.domain.beanie import BeaniePlan
 from knitproof.domain.cast_on import CastOnResult
 from knitproof.domain.needle import NeedleKind
 from knitproof.domain.notice import NoticeCode
+from knitproof.web.crown_view import CrownView, crown_view
 from knitproof.web.text import (
     EDGE_LABELS,
     MINUS,
@@ -41,6 +42,7 @@ class Step(BaseModel):
     title: str
     text: str
     callouts: tuple[Callout, ...] = ()
+    crown: CrownView | None = None
 
 
 class OriginLine(BaseModel):
@@ -193,6 +195,7 @@ def _steps(found: CalculatedBeanie, plan: BeaniePlan) -> tuple[Step, ...]:
                 f"jusqu’à {remaining} mailles."
             ),
             callouts=_crown_callouts(found),
+            crown=crown_view(plan.crown, flat=flat),
         ),
         Step(title="Fermer", text=f"{closing} Coudre le côté." if flat else closing),
     )

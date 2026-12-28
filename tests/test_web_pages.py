@@ -244,3 +244,18 @@ def test_nothing_is_loaded_from_another_site() -> None:
     for font in re.findall(r'url\("([^"]+)"\)', style.text):
         assert client.get(f"/static/{font}").status_code == 200
     assert not re.search(r'(?:src|href)="https?:', client.get("/").text)
+
+
+def test_the_decreases_are_written_round_by_round() -> None:
+    text = _beanie()
+
+    assert "Les diminutions, rang par rang" in text
+    assert "Rang 1 reste 84 m 4 fois : 9 m, 2 ens., 10 m, 2 ens." in text
+    assert "Rang 17 reste 10 m 10 fois : 2 ens." in text
+
+
+def test_the_flat_decreases_mind_the_selvedges() -> None:
+    text = _beanie(needle_kind="straight")
+
+    assert "Rang 2 tout à l’envers" in text
+    assert "glissez la première maille" in text
