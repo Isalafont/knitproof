@@ -1,6 +1,6 @@
 # ADR 0024 — Aisance du bonnet
 
-Amendé par l’[ADR 0031](0031-aisance-d-apres-les-patrons-et-la-laine.md) (points 3 et 5).
+Amendé par l’[ADR 0031](0031-aisance-d-apres-les-patrons-et-la-laine.md) (points 3 et 5) et par l’[ADR 0041](0041-ecran-de-calcul-en-html-pour-la-v1.md) (point 4).
 
 ## Contexte
 

@@ -1,0 +1,4 @@
+{# Bouton (Figma : Bouton). variant : primary, secondary ou doubt ; un seul primary par écran. #}
+{% macro button(label, variant="primary", action=none) %}
+<button class="button button--{{ variant }}" type="submit"{% if action %} formaction="{{ action }}"{% endif %}>{{ label }}</button>
+{% endmacro %}

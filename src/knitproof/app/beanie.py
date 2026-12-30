@@ -71,14 +71,15 @@ def calc_beanie(path: Path) -> BeanieCalc:
     """
     request = load_model(path, BeanieRequest, _INVALID_REQUEST)
     try:
-        return _calc(request, load_library())
+        return calc_request(request, load_library())
     except (Rounded, Inexact) as error:
         raise InputFileError(path, _TOO_BIG) from error
     except DecisionError as error:
         raise InputFileError(path, str(error)) from error
 
 
-def _calc(request: BeanieRequest, library: Library) -> BeanieCalc:
+def calc_request(request: BeanieRequest, library: Library) -> BeanieCalc:
+    """Le même calcul, pour une demande déjà construite."""
     circumference, multiple = request.circumference, request.multiple
     decisions = Decisions(request.decisions)
     resolved = _resolve_gauge(request, decisions)

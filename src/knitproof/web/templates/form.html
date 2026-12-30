@@ -1,0 +1,49 @@
+{% extends "page.html" %}
+{% from "components/button.html" import button %}
+{% from "components/callout.html" import error_summary %}
+{% from "components/choice.html" import checkbox, choice_group, radio %}
+{% from "components/disclosure.html" import disclosure %}
+{% from "components/field.html" import number_field, select_field %}
+{% block title %}{% if view.problems %}Erreur : {% endif %}Calculer mon bonnet{% endblock %}
+{% block content %}
+{% set answers = view.answers %}
+{% set errors = view.errors %}
+<h1>Calculer mon bonnet</h1>
+<p class="intro">Cinq réponses suffisent. Rien n’est enregistré.</p>
+{% if view.problems %}{{ error_summary(view.problems) }}{% endif %}
+<form class="form" method="post" action="/bonnet" novalidate>
+  <div class="card">
+    {{ select_field("size", "Pour qui ?", view.sizes, answers.size, placeholder="Choisir", error=errors.get("size")) }}
+    {{ number_field("head", "Tour de tête", answers.head, unit="cm", help="Mesuré au-dessus des oreilles, sur le front.", error=errors.get("head")) }}
+    {{ number_field("stitches", "Mailles pour 10 cm", answers.stitches, help="Sur votre échantillon en jersey, posé à plat.", error=errors.get("stitches")) }}
+    {% call choice_group("washed", "Votre échantillon est-il lavé et séché ?", errors.get("washed")) %}
+      {{ radio("washed", "yes", "Oui", answers.washed == "yes", id="washed") }}
+      {{ radio("washed", "no", "Non, pas encore", answers.washed == "no") }}
+    {% endcall %}
+    {{ number_field("needle", "Taille des aiguilles", answers.needle, unit="mm", error=errors.get("needle")) }}
+  </div>
+  <section class="card model" aria-labelledby="modele">
+    <h2 id="modele">Le modèle proposé</h2>
+    <p class="model__summary" id="model-summary">{{ view.model_summary }}</p>
+    {% call disclosure("Modifier le modèle", open=view.model_open, button=true) %}
+      <p>Tout est déjà rempli. Changez seulement ce que vous voulez.</p>
+      <input type="hidden" name="height_for" id="height_for" value="{{ answers.height_for }}">
+      {{ number_field("height", "Hauteur finie", answers.height, unit="cm", help=view.height_help, error=errors.get("height")) }}
+      {{ checkbox("folded", "Bord replié (revers)", answers.folded == "yes") }}
+      {{ number_field("brim", "Hauteur du bord", answers.brim, unit="cm", error=errors.get("brim")) }}
+      {{ select_field("edge", "Côtes du bord", view.edges, answers.edge, error=errors.get("edge")) }}
+      {% call choice_group("fit", "Comment doit-il tenir ?", errors.get("fit")) %}
+        {{ radio("fit", "proposed", "Un peu plus serré que la tête", answers.fit == "proposed", id="fit") }}
+        {{ radio("fit", "less", "Je choisis les cm en moins", answers.fit == "less") }}
+        <div class="choices__detail choices__detail--less">{{ number_field("less", "Plus petit que la tête de", answers.less, unit="cm", error=errors.get("less")) }}</div>
+        {{ radio("fit", "loved", "Comme un bonnet que j’aime", answers.fit == "loved") }}
+        <div class="choices__detail choices__detail--loved">{{ number_field("loved", "Tour de ce bonnet", answers.loved, unit="cm", help="Mesurez sa largeur à plat, puis doublez.", error=errors.get("loved")) }}</div>
+      {% endcall %}
+      {{ select_field("needle_kind", "Type d’aiguilles", view.needle_kinds, answers.needle_kind, error=errors.get("needle_kind")) }}
+      {{ number_field("rows", "Rangs pour 10 cm", answers.rows, help="Facultatif : rend le nombre de rangs plus juste.", error=errors.get("rows")) }}
+    {% endcall %}
+  </section>
+  {{ button("Calculer mon bonnet") }}
+</form>
+<script src="/static/form.js" defer></script>
+{% endblock %}

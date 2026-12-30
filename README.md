@@ -11,7 +11,7 @@
 
 Knitting patterns computed and checked by a deterministic engine, not guessed by an AI.
 
-**knitproof** calcule et vérifie les mailles de patrons de tricot, en commençant par le bonnet. Aujourd’hui, `knitproof calc` calcule un bonnet depuis une demande YAML et `knitproof verify` contrôle les comptes de mailles d’un patron écrit en YAML ; `knitproof eval` mesure « LLM seul » et « knitproof » ([commandes](docs/commandes.md)).
+**knitproof** calcule et vérifie les mailles de patrons de tricot, en commençant par le bonnet. Aujourd’hui, `knitproof calc` calcule un bonnet depuis une demande YAML, un écran de calcul fait de même dans le navigateur, `knitproof verify` contrôle les comptes de mailles d’un patron écrit en YAML et `knitproof eval` mesure « LLM seul » et « knitproof » ([commandes](docs/commandes.md)).
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Isalafont/knitproof/ci.yml?branch=develop&style=flat-square&label=CI)](https://github.com/Isalafont/knitproof/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FIsalafont%2Fknitproof%2Fdevelop%2Fpyproject.toml&style=flat-square)](pyproject.toml)
@@ -26,7 +26,7 @@ Principes : un calcul déterministe, jamais confié au modèle · une provenance
 <details>
 <summary>In English</summary>
 
-knitproof computes and checks knitting patterns, starting with hats. A language model may read the request or the pattern, but it never produces a stitch count: a deterministic Python engine computes every number from the measurement, the gauge (a blocked swatch first, the yarn label as a flagged fallback) and the yarn’s swatch, and whatever it cannot prove goes back to a person. Every value carries its provenance. Status, November 2026: `knitproof calc` computes a hat from a request written in YAML and `knitproof verify` checks the stitch counts of a pattern written in YAML; model-based reading is planned. The rest of this README is in French.
+knitproof computes and checks knitting patterns, starting with hats. A language model may read the request or the pattern, but it never produces a stitch count: a deterministic Python engine computes every number from the measurement, the gauge (a blocked swatch first, the yarn label as a flagged fallback) and the yarn’s swatch, and whatever it cannot prove goes back to a person. Every value carries its provenance. Status, December 2026: a web page (in French) and `knitproof calc` compute a hat, the latter from a request written in YAML, and `knitproof verify` checks the stitch counts of a pattern written in YAML; model-based reading is planned. The rest of this README is in French.
 
 </details>
 
@@ -108,6 +108,16 @@ Demandez à un LLM un bonnet pour un enfant de 3 ans, en lui donnant le tour de 
 **knitproof ne fait pas confiance au modèle pour compter.** Le modèle comprend la demande ; un moteur déterministe calcule les mailles à partir de la mesure, de l’échantillon de la laine ; ce qui ne peut pas être calculé avec certitude revient à une personne.
 
 ## Ce que ça donne
+
+### Calculer son bonnet dans le navigateur
+
+Cinq réponses suffisent ; le reste du modèle est proposé, et chaque chiffre dit d’où il vient.
+
+<p>
+<img src="docs/images/ecran-de-calcul/formulaire.png" width="260" alt="Formulaire sur téléphone : pour qui, tour de tête, mailles pour 10 cm, échantillon lavé ou non, taille des aiguilles, puis le modèle proposé.">
+<img src="docs/images/ecran-de-calcul/resultat.png" width="260" alt="Résultat sur téléphone : « Montez 92 mailles », puis les cinq étapes, avec un encadré sur les rangs estimés.">
+<img src="docs/images/ecran-de-calcul/origine.png" width="260" alt="Le même résultat, avec l’origine de chaque chiffre dépliée et le calcul du montage.">
+</p>
 
 ### Calculer un patron
 
@@ -224,7 +234,7 @@ En violet, le **modèle** : il comprend la demande ou lit le patron et produit u
 
 La **bibliothèque de fibres** est un vocabulaire : elle ne porte ni détente ni avertissement, le comportement venant de l’échantillon de la laine ([ADR 0030](docs/adr/0030-laines-de-reference.md)). La part de l’aisance vient d’une table par ajustement et par point ([ADR 0024](docs/adr/0024-aisance-du-bonnet.md)), lue d’après plusieurs patrons selon le point de l’échantillon et la famille de la laine (fibre majoritaire et superwash), avec une base de −5 % faute de source ([ADR 0031](docs/adr/0031-aisance-d-apres-les-patrons-et-la-laine.md)). Ses noms viennent des étiquettes et c’est Isabelle qui décide lesquels désignent une même fibre.
 
-![Carte du code de knitproof. La commande knitproof (couche cli) passe par les cas d’usage (app), qui appellent le moteur de calcul (engine) et la bibliothèque de référence (library) ; tous dépendent du vocabulaire du tricot (domain), qui ne dépend d’aucune autre couche. Les dépendances vont toujours vers le bas, jamais l’inverse. Le tout s’appuie sur Pydantic et un lecteur YAML ; les tests (pytest et Hypothesis) couvrent chaque bloc ; les couches api, web, llm et sources sont réservées et encore vides ; evals garde les cas d’évaluation.](docs/images/architecture.png)
+![Carte du code de knitproof. La commande knitproof (couche cli) passe par les cas d’usage (app), qui appellent le moteur de calcul (engine) et la bibliothèque de référence (library) ; tous dépendent du vocabulaire du tricot (domain), qui ne dépend d’aucune autre couche. Les dépendances vont toujours vers le bas, jamais l’inverse. Le tout s’appuie sur Pydantic et un lecteur YAML ; les tests (pytest et Hypothesis) couvrent chaque bloc ; les couches api, web, llm et sources y sont réservées et vides à cette date ; evals garde les cas d’évaluation.](docs/images/architecture.png)
 
 *Carte du code au 9 novembre 2026 : chaque bloc est une partie du code, chaque trait un import. Elle est générée en local avec [Floorplan](https://github.com/haydenschmitty/floorplan) dans `floorplan/`, hors du dépôt, et se refait quand le code change. Cliquer sur l’image l’ouvre en taille réelle. Le détail des couches est dans [l’architecture](docs/architecture.md).*
 
@@ -288,6 +298,14 @@ uv run ruff check .
 uv run lint-imports
 uv run mypy
 ```
+
+### Ouvrir l’écran de calcul
+
+```sh
+uv run uvicorn knitproof.web.server:app
+```
+
+Puis ouvrir `http://127.0.0.1:8000`.
 
 ### Calculer un bonnet
 

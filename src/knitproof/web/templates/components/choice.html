@@ -1,0 +1,17 @@
+{# Choix (Figma : Choix). La ligne entière est cliquable. #}
+{% macro checkbox(name, label, checked) %}
+<label class="choice"><input type="checkbox" name="{{ name }}" value="yes"{% if checked %} checked{% endif %}><span>{{ label }}</span></label>
+{% endmacro %}
+
+{% macro radio(name, value, label, checked, id=none) %}
+<label class="choice"><input type="radio" name="{{ name }}" value="{{ value }}"{% if id %} id="{{ id }}"{% endif %}{% if checked %} checked{% endif %}><span>{{ label }}</span></label>
+{% endmacro %}
+
+{# Le premier bouton radio porte l’id du groupe : les liens d’erreur y mènent. #}
+{% macro choice_group(name, legend, error=none) %}
+<fieldset class="choices{% if error %} field--error{% endif %}"{% if error %} aria-describedby="{{ name }}-error"{% endif %}>
+  <legend class="field__label">{{ legend }}</legend>
+  {{ caller() }}
+  {% if error %}<p class="field__error" id="{{ name }}-error">{{ error }}</p>{% endif %}
+</fieldset>
+{% endmacro %}

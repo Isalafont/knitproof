@@ -1,0 +1,12 @@
+{# Rang : un rang de la calotte, et les mailles qu’il laisse s’il a diminué. #}
+{% macro round_line(line) %}
+<li class="round">
+  <span class="round__number">Rang {{ line.number }}</span>
+  {% if line.left %}
+  <span class="round__left">reste {{ line.left }} m</span>
+  <span class="round__decreases">{{ line.text }}</span>
+  {% else %}
+  <span>{{ line.text }}</span>
+  {% endif %}
+</li>
+{% endmacro %}

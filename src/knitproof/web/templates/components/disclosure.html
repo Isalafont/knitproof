@@ -1,0 +1,8 @@
+{# Dépliant (Figma : Dépliant). `button` donne au titre l’aspect d’un bouton secondaire. #}
+{% from "components/icon.html" import icon %}
+{% macro disclosure(title, open=false, button=false) %}
+<details class="disclosure{% if button %} disclosure--button{% endif %}"{% if open %} open{% endif %}>
+  <summary>{{ title }}{{ icon("chevron") }}</summary>
+  <div class="disclosure__content">{{ caller() }}</div>
+</details>
+{% endmacro %}

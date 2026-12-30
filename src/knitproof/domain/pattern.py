@@ -20,12 +20,13 @@ class Stitch(StrEnum):
     """Opération simple, écrite nue en YAML."""
 
     K2TOG = "k2tog"
+    SSK = "ssk"
     M1 = "m1"
 
     @property
     def consumes(self) -> int:
         match self:
-            case Stitch.K2TOG:
+            case Stitch.K2TOG | Stitch.SSK:
                 return 2
             case Stitch.M1:
                 return 0
@@ -119,6 +120,11 @@ class Round(BaseModel):
     @property
     def produces(self) -> int:
         return sum(op.produces for op in self.ops)
+
+    @property
+    def decreases(self) -> int:
+        """Les mailles que le rang fait perdre ; négatif s’il en ajoute."""
+        return self.consumes - self.produces
 
     @model_validator(mode="after")
     def _ends_after_start(self) -> Self:

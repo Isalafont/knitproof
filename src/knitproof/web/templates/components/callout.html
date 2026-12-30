@@ -1,0 +1,22 @@
+{# Encadré (Figma : Encadré). Un doute, avec le geste attendu ; ou les erreurs du formulaire. #}
+{% from "components/button.html" import button %}
+{% from "components/icon.html" import icon %}
+
+{% macro doubt(callout) %}
+<div class="callout callout--doubt">
+  <p class="callout__title">{{ icon("doubt") }}{{ callout.title }}</p>
+  <p>{{ callout.text }}</p>
+  {% if callout.button %}{{ button(callout.button, "doubt", "/#" ~ callout.field) }}{% endif %}
+</div>
+{% endmacro %}
+
+{% macro error_summary(problems) %}
+<div class="callout callout--error" id="erreurs" role="alert" tabindex="-1">
+  <h2 class="callout__title">{{ icon("error") }}{% if problems | length == 1 %}Une réponse est à revoir{% else %}{{ problems | length }} réponses sont à revoir{% endif %}</h2>
+  <ul>
+    {% for problem in problems %}
+    <li><a href="#{{ problem.field }}">{{ problem.text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endmacro %}

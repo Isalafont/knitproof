@@ -127,7 +127,7 @@ flowchart BT
     app["app<br/>cas d’usage"]
     cli["cli"]
     api["api (M3)"]
-    web["web (M3)"]
+    web["web<br/>écran HTML"]
     evals["evals (M2)"]
 
     engine --> domain
@@ -150,11 +150,11 @@ Une flèche signifie « dépend de ».
 | `library` | Chargement des bibliothèques YAML sourcées | Toute valeur a une source ; fichiers dans `library/data/`, format dans son `README.md` ; le chargeur type chaque fichier par un registre explicite (nom de fichier → modèle d’entrée), un fichier absent du registre est refusé |
 | `llm` | Objets d’extraction, appels aux modèles (réessai sur 429 et 5xx, [ADR 0036](adr/0036-reessai-sur-erreur-passagere.md) ; arrêt sur quota Anthropic épuisé, [ADR 0038](adr/0038-arret-sur-quota-epuise.md)), conversion vers `domain` | Jamais importé par `engine` |
 | `sources` | Données externes (API Ravelry) | Optionnel : knitproof fonctionne sans |
-| `app` | Cas d’usage : `verify_pattern`, `plan_beanie`, application des décisions de la demande (`decisions.py`, [ADR 0039](adr/0039-repondre-a-une-question-par-une-decision.md)), `run_baseline` et `measure_baseline` (ligne de base « LLM seul », journal et reprise dans `baseline_journal.py`, [ADR 0037](adr/0037-reprise-d-une-mesure-interrompue.md)) ; lecture des entrées de `--models` (`model_entries.py`) ; modèles de cas et de manifeste d’évaluation (`eval_cases.py`) ; lecture de la demande par un modèle et sa conversion en entrées du moteur (`beanie_reading.py`), colonne « knitproof » (`knitproof_column.py`, [ADR 0040](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)) | Seul point d’entrée pour `cli`, `api` et `web` |
+| `app` | Cas d’usage : `verify_pattern`, `plan_beanie`, application des décisions de la demande (`decisions.py`, [ADR 0039](adr/0039-repondre-a-une-question-par-une-decision.md)), `run_baseline` et `measure_baseline` (ligne de base « LLM seul », journal et reprise dans `baseline_journal.py`, [ADR 0037](adr/0037-reprise-d-une-mesure-interrompue.md)) ; lecture des entrées de `--models` (`model_entries.py`) ; modèles de cas et de manifeste d’évaluation (`eval_cases.py`) ; lecture de la demande par un modèle et sa conversion en entrées du moteur (`beanie_reading.py`), colonne « knitproof » (`knitproof_column.py`, [ADR 0040](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)) ; réponses de l’écran de calcul, valeurs proposées et origine de chaque entrée (`beanie_form.py`, [ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)) | Seul point d’entrée pour `cli`, `api` et `web` |
 | `cli`, `api`, `web` | Portes d’entrée | Aucune logique métier ; rendu uniquement |
 | `evals` | Données d’évaluation | Voir [`evaluation.md`](evaluation.md) ; cas et manifestes hachés dans `evals/data/<split>/` ([ADR 0032](adr/0032-protocole-d-evaluation-fige.md)) ; les modèles de cas et la mesure vivent dans `app`, car `BeanieRequest` y vit ; `cli` résout le chemin des données et le passe à `app` ([ADR 0035](adr/0035-ligne-de-base-llm-seul.md)) |
 
-Les dépendances entre couches sont vérifiées par import-linter (CLA-57) ; les contrats sont dans `[tool.importlinter]` de `pyproject.toml`. `cli`, `api`, `web` et `evals` peuvent importer `domain` pour typer ce qu’ils affichent ; ils n’atteignent `engine`, `library`, `llm` et `sources` qu’en passant par `app` (et `llm` pour `evals`). L’API JSON et l’interface web sont deux portes vers le même cœur : l’interface React s’ajoute sans toucher au moteur ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)).
+Les dépendances entre couches sont vérifiées par import-linter (CLA-57) ; les contrats sont dans `[tool.importlinter]` de `pyproject.toml`. `cli`, `api`, `web` et `evals` peuvent importer `domain` pour typer ce qu’ils affichent ; ils n’atteignent `engine`, `library`, `llm` et `sources` qu’en passant par `app` (et `llm` pour `evals`). `web` sert l’écran de calcul de la v1 en HTML ([ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)) ; l’API JSON et l’interface React de la v2 s’ajouteront sans toucher au moteur ([ADR 0006](adr/0006-portes-http-fastapi-et-react-aria.md)).
 
 ## 6. Modèles de données
 
@@ -212,7 +212,7 @@ Modèles Pydantic dans `domain/`. Chacun naît d’un test qui échoue : la list
 | `HeadSize`, `Sex` | `HeadSize` : les 17 tailles nommées (0–3 mois à 17 ans, adulte S, M, L) ; `Sex` : `female`, `male` | aucune plage dans le modèle : la grille se charge à part ([ADR 0026](adr/0026-grille-de-tailles-du-tour-de-tete.md)) ; `is_adult` dérivé |
 | `Ease` | `value` (signé), `unit` (`percent`, `cm`) | unité d’origine conservée (§8) ; `float` refusé ; valeur de référence en % ([ADR 0024](adr/0024-aisance-du-bonnet.md)) |
 | `ResolvedBeanieInputs` | tête, jauge, aisance, hauteurs, chacun `Sourced` | seule entrée du calcul |
-| `Op` | `work(n)`, `k2tog`, `m1` (tranche 1) ; à venir : `ssk`, `k3tog`, `sk2p`, `finish` ; `consumes` et `produces` dérivés | `n ≥ 1`, `consumes ≥ 0`, `produces ≥ 1` |
+| `Op` | `work(n)`, `k2tog`, `ssk`, `m1` ; à venir : `k3tog`, `sk2p`, `finish` ; `consumes` et `produces` dérivés | `n ≥ 1`, `consumes ≥ 0`, `produces ≥ 1` |
 | `Repeat` | `body`, `times` (entier ; `to_end` à venir) | `body` non vide, `times ≥ 1` |
 | `Round` | `start`, `end`, `ops`, `stated_count`, `location` (`section` à venir) | `start ≤ end` ; le moteur vérifie que les opérations consomment les mailles du rang précédent (section 9) |
 | `Pattern` | `cast_on`, `rounds` (`provenance` à venir) | rangs contigus et croissants depuis le rang 1 |
@@ -221,7 +221,7 @@ Modèles Pydantic dans `domain/`. Chacun naît d’un test qui échoue : la list
 | `TransitionRefusal` | `edge_stitches`, `body_stitches`, `reason` (`too_many_decreases`, `too_many_increases`), `limit` | écart infaisable en un rang, au-delà d’un `k2tog` sur tout le rang ou d’un `m1` après chaque maille ; `limit` : corps atteignable le plus proche |
 | `CastOnCheck` | `proposed`, `expected`, `reasons` (`stitch_multiple_not_respected`, `differs_from_calculation`), `proposed_finished_cm` ; `accepted` dérivé | `proposed` ≥ 1 ; « point non respecté » implique toujours « diffère du calcul » ; pas de tolérance (cadrage CLA-105) |
 | `NeedleCheck` | `swatch`, `project`, `reasons` (`size_differs`, `sizes_not_comparable`, `material_differs`) ; `matches` dérivé | avertissement `swatch_needle_mismatch`, jamais une erreur ; raisons cumulables ; rapprochée de `Finding` dans `ReportEntry` (ADR 0029) |
-| `Crown`, `CrownReview` | `Crown` : `stitches`, `rounds` (numérotés depuis 1), `decrease_rounds`, `remaining` ; `CrownReview` : `crown` ou `None`, `notices`, `questions` | 8 diminutions par rang (ADR 0019) ; fin par fermeture déclarée, sur 8 à 12 m pour un montage ≥ 32 m ; `2n − 3` rangs en rond, `2n − 1` à plat, `stitches` hors lisière ([ADR 0028](adr/0028-rangs-du-bonnet-et-bonnet-a-plat.md)) ; sous 32 m, pas de calotte : `needs_review` et question |
+| `Crown`, `CrownReview` | `Crown` : `stitches`, `rounds` (numérotés depuis 1), `decrease_rounds`, `remaining` ; `CrownReview` : `crown` ou `None`, `notices`, `questions` | 8 diminutions par rang (ADR 0019), en miroir sur 4 lignes (ADR 0042) ; fin par fermeture déclarée, sur 8 à 12 m pour un montage ≥ 32 m ; `2n − 3` rangs en rond, `2n − 1` à plat, `stitches` hors lisière ([ADR 0028](adr/0028-rangs-du-bonnet-et-bonnet-a-plat.md)) ; sous 32 m, pas de calotte : `needs_review` et question |
 | `RowCount`, `KnittedRows` | `RowCount` : `raw`, `rows`, `rule` ; `KnittedRows` : `total`, `brim` | un arrondi par grandeur saisie, tracé : l’égalité arrondit en dessous (ADR 0028) ; le revers se tricote deux fois |
 | `BeaniePlan`, `BeanieReview` | `BeaniePlan` : `worked`, `cast_on`, `rows`, `body`, `crown`, `depth_cm`, `brim_cm`, `body_cm`, `finished_height`, `pattern`, `body_end_cm` dérivé ; `BeanieReview` : `plan` ou `None`, `notices`, `questions` | le corps est la différence de deux entiers (`rows.total` − bord − calotte) ; à plat, `body` se règle de ± 1 rang pour que la calotte commence à l’endroit, règle tracée ; `brim_cm` + `body_cm` + `depth_cm` (calotte) donnent la hauteur tricotée ; `cast_on` compte les lisières ; `needle_change` ne porte que sur la dernière aiguille saisie, celle de la calotte ; le `Pattern` passe dans `verify` ; corps sans rang : `needs_review`, sans plan |
 | `FlatCastOn` | `body: CastOnResult`, `selvedges`, `total` dérivé | montage calculé sur le point, plus une maille de lisière à chaque bord (88 m donnent 90) ; tour fini mesuré sur `body` |
@@ -272,7 +272,7 @@ La provenance permet aussi d’effacer sur demande toutes les données venues d�
 - La matière des aiguilles (métal, bois, bambou…) joue sur la tension et sur la glisse du fil, mais n’entre dans aucun calcul : aucun coefficient inventé. `material_differs` : « matière différente : la tension peut changer selon la personne » ; `other` ou absente : jamais comparée. Si les aiguilles du projet diffèrent de celles de l’échantillon, en taille ou en matière, le moteur produit un avertissement `swatch_needle_mismatch` qui invite à refaire l’échantillon.
 - Le type d’aiguilles compte pour le tricot en rond : une circulaire dont la longueur totale, de pointe à pointe, dépasse la circonférence du tricot ne permet pas de tricoter sans magic loop. Si la longueur est connue, le moteur signale le premier rang de la calotte dont la circonférence passe sous cette longueur (constat `needle_change`) ; si l’aiguille est déjà trop longue pour le corps, il émet un `warning` et non un refus. Les doubles pointes n’ont pas cette règle. Sans longueur saisie, il conseille le magic loop sur câble long ou les doubles pointes à l’entrée de la calotte ([ADR 0023](adr/0023-longueur-des-aiguilles-circulaires-et-magic-loop.md)).
 - Un arrondi par grandeur saisie, chacun avec une règle paramétrée et tracée dans le résultat : le montage (`CastOnResult`), les rangs tricotés au total et ceux du bord (`RowCount`). Le corps est la différence de deux entiers, et la profondeur de calotte se déduit de ses rangs ([ADR 0028](adr/0028-rangs-du-bonnet-et-bonnet-a-plat.md), qui amende l’ADR 0007).
-- Un bonnet à plat se monte sur le multiple du point plus une maille de lisière à chaque bord ; la calotte se calcule hors lisière, avec `k2tog` à l’endroit seulement. Pas de `needle_change` à plat, et la profondeur de calotte y est « À VÉRIFIER » (ADR 0028).
+- Un bonnet à plat se monte sur le multiple du point plus une maille de lisière à chaque bord ; la calotte se calcule hors lisière, avec `k2tog` et `ssk` à l’endroit seulement ([ADR 0042](adr/0042-diminutions-en-miroir.md)). Pas de `needle_change` à plat, et la profondeur de calotte y est « À VÉRIFIER » (ADR 0028).
 - Les quotients (nombre brut de mailles, largeur finie, jauge pour 10 cm) sont des `Decimal` à 28 chiffres significatifs, `ROUND_HALF_EVEN`, calculés par `DIVISION.divide` et non par `/` ; ils ne servent qu’à la trace, le montage se décidant exactement par produits croisés ([ADR 0015](adr/0015-quotients-decimaux-et-montage-exact.md)).
 - La mise en forme française (« 43,2 cm ») relève du rendu, pas du domaine. Les données gardent leur unité d’origine, le rendu convertit : le résumé de `knitproof calc` parle en cm, une saisie en pouces est convertie et rappelée sur la ligne « Conversions ». À plat, le corps ajusté pour la parité montre la différence puis l’ajustement (« 72 − 30 − 17 = 25, − 1 : bord et corps en nombre pair à plat »).
 
@@ -284,7 +284,7 @@ Invariant central, vérifié par le moteur et non par Pydantic (les comptes dép
 
 Une plage de rangs répète les mêmes opérations à chaque rang ; le compte annoncé porte sur le dernier rang de la plage. Une plage dont les opérations changent le nombre de mailles échoue donc dès son deuxième rang.
 
-Format YAML (figé par CLA-64), chargé par `yaml.safe_load` puis `Pattern.model_validate` ; `k2tog` et `m1` s’écrivent nus. Les exemples vivent dans [`examples/`](../examples/) ; les patrons synthétiques justes, dans `examples/synthetiques/`, que la CI parcourt récursivement. Pour vérifier un fichier, voir la section « Vérifier un patron YAML » du README.
+Format YAML (figé par CLA-64), chargé par `yaml.safe_load` puis `Pattern.model_validate` ; `k2tog`, `ssk` et `m1` s’écrivent nus. Les exemples vivent dans [`examples/`](../examples/) ; les patrons synthétiques justes, dans `examples/synthetiques/`, que la CI parcourt récursivement. Pour vérifier un fichier, voir la section « Vérifier un patron YAML » du README.
 
 Format de la demande de bonnet (figé par CLA-69), lu par `knitproof calc` dans `BeanieRequest` (`extra="forbid"`, une clé inconnue est refusée) ; l’exemple est `examples/bonnet-3-ans.yaml` :
 
@@ -317,15 +317,16 @@ rounds:
     location: {page: 2, line: 14}
 ```
 
-Opérations prises en charge. `k2tog`, `m1` et `p2tog` suivent la [liste standard du Craft Yarn Council](https://www.craftyarncouncil.com/standards/knitting-abbreviations) (lue le 27/10/2026 : « knit 2 stitches together; single right-leaning decrease », « make one stitch knitwise; single knit increase », « purl 2 stitches together; single decrease ») ; `work n` est propre à knitproof :
+Opérations prises en charge. `k2tog`, `ssk`, `m1` et `p2tog` suivent la [liste standard du Craft Yarn Council](https://www.craftyarncouncil.com/standards/knitting-abbreviations) (lue le 27/10/2026 : « knit 2 stitches together; single right-leaning decrease », « make one stitch knitwise; single knit increase », « purl 2 stitches together; single decrease » ; `ssk` lu le 28/12/2026 : « slip 2 stitches knitwise, knit these 2 stitches together through back loops; single left-leaning decrease ») ; `work n` est propre à knitproof :
 
 | Opération | Anglais | En français | Consomme | Produit |
 |---|---|---|---|---|
 | `work n` | work n stitches | tricoter n mailles comme elles se présentent | n | n |
 | `k2tog` | knit 2 together | 2 mailles ensemble à l’endroit | 2 | 1 |
+| `ssk` | slip, slip, knit | surjet simple : 2 mailles glissées une à une, puis tricotées ensemble par le brin arrière ; l’écran décrit la maille glissée passée par-dessus, mêmes comptes | 2 | 1 |
 | `m1` | make 1 | 1 augmentation intercalaire | 0 | 1 |
 
-À venir, sans comptes pour l’instant : `p2tog` (purl 2 together, 2 mailles ensemble à l’envers), `ssk`, `k3tog`, `sk2p`…
+À venir, sans comptes pour l’instant : `p2tog` (purl 2 together, 2 mailles ensemble à l’envers), `k3tog`, `sk2p`…
 
 En V0, le bonnet se tricote en rond : `Round` suffit. Le texte en français dit « rang », comme les patrons ; le code garde `Round`.
 
@@ -388,6 +389,8 @@ Les décisions structurantes font l’objet d’un ADR dans [adr/](adr/) :
 - [ADR 0038 — Arrêt sur quota épuisé](adr/0038-arret-sur-quota-epuise.md)
 - [ADR 0039 — Répondre à une question par une décision](adr/0039-repondre-a-une-question-par-une-decision.md)
 - [ADR 0040 — Lecture de la demande et colonne « knitproof »](adr/0040-lecture-de-la-demande-et-colonne-knitproof.md)
+- [ADR 0041 — Écran de calcul en HTML pour la v1](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)
+- [ADR 0042 — Diminutions de la calotte en miroir](adr/0042-diminutions-en-miroir.md)
 
 ## 13. Projets proches
 

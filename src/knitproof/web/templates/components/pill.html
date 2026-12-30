@@ -1,0 +1,12 @@
+{# Pastille (Figma : Pastille). Couleur, icône et nom écrit, jamais la couleur seule. #}
+{% from "components/icon.html" import icon %}
+{% set labels = {
+  "measurement": "Votre mesure",
+  "swatch": "Échantillon",
+  "reference": "Référence",
+  "proposed": "Proposé",
+  "choice": "Votre choix",
+} %}
+{% macro pill(origin) %}
+<span class="pill pill--{{ origin }}">{{ icon(origin) }}{{ labels[origin] }}</span>
+{% endmacro %}

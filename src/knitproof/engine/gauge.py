@@ -4,11 +4,13 @@ Pur : ni fichier, ni réseau, ni modèle ; aucune valeur n’est inventée, une 
 devient une question en attente.
 """
 
+from collections.abc import Sequence
 from decimal import Decimal
 
 from knitproof.domain.gauge import GaugeRange, GaugeSource, LabelGauge, ResolvedGauge
 from knitproof.domain.measure import DIVISION, EXACT, Length, SwatchMeasurement
 from knitproof.domain.notice import Notice, NoticeCode, NoticeStatus
+from knitproof.domain.proposal import RowGaugeReference
 from knitproof.domain.question import PendingQuestion
 
 AFTER_WASHING = "après lavage"
@@ -24,6 +26,20 @@ _HUNDRED = Decimal(100)
 _ROWS_TEXT = (
     "ta jauge en rangs diffère de l’étiquette ; la hauteur est calculée sur ton échantillon"
 )
+
+
+def estimated_rows(
+    swatch: SwatchMeasurement, references: Sequence[RowGaugeReference]
+) -> RowGaugeReference | None:
+    """La première jauge en rangs publiée pour un échantillon proche, sinon aucune (ADR 0041)."""
+    stitches = EXACT.multiply(swatch.stitches, Decimal(10))
+    width = swatch.width.in_cm
+    for reference in references:
+        low = EXACT.multiply(reference.min_stitches_per_10_cm, width)
+        high = EXACT.multiply(reference.max_stitches_per_10_cm, width)
+        if low <= stitches <= high:
+            return reference
+    return None
 
 
 def resolve_gauge(

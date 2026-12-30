@@ -4,7 +4,7 @@ Détail des commandes de knitproof, de l’organisation du code et de la contrib
 
 ## Organisation du code
 
-`domain` et `engine` portent le modèle de patron, le calcul du bonnet et la vérification des comptes de mailles ; `app` et `cli` portent les commandes `knitproof calc`, `knitproof verify` et `knitproof eval` ; `llm` porte la configuration, la fabrique d’agents et l’appel de sortie structurée (voir « Modèles ») ; les autres paquets de `src/knitproof/` sont vides pour l’instant. Ils fixent les contrats de couches, que `uv run lint-imports` vérifie. Les deux exemples de la section « Ce que ça donne » vivent dans `examples/` ; leurs sorties de référence vivent dans `examples/sorties/` et un test garde les blocs du README contre elles (balise `<!-- sortie : … -->` avant chaque bloc). Les patrons synthétiques justes vivent dans `examples/synthetiques/`, et la CI les vérifie tous.
+`domain` et `engine` portent le modèle de patron, le calcul du bonnet et la vérification des comptes de mailles ; `app` et `cli` portent les commandes `knitproof calc`, `knitproof verify` et `knitproof eval` ; `web` porte l’écran de calcul (voir « Ouvrir l’écran de calcul ») ; `llm` porte la configuration, la fabrique d’agents et l’appel de sortie structurée (voir « Modèles ») ; les autres paquets de `src/knitproof/` sont vides pour l’instant. Ils fixent les contrats de couches, que `uv run lint-imports` vérifie. Les deux exemples de la section « Ce que ça donne » vivent dans `examples/` ; leurs sorties de référence vivent dans `examples/sorties/` et un test garde les blocs du README contre elles (balise `<!-- sortie : … -->` avant chaque bloc). Les patrons synthétiques justes vivent dans `examples/synthetiques/`, et la CI les vérifie tous.
 
 ## Données Ravelry
 
@@ -125,6 +125,21 @@ decisions:
 
 « après lavage » compte la mesure comme bloquée ; « avant lavage » la compte comme non bloquée, « À VÉRIFIER ». Le rapport cite la décision (bloc « CHOIX », date au format jj/mm/aaaa, « Décidé par : votre choix », « source : votre choix » sur la ligne « Échantillon »). Une option inconnue, une décision sans question posée et une décision sur une question qui ne se répond pas par une décision (par exemple `crown_odd_stitches`) sortent en code 3, en nommant la question.
 
+## Ouvrir l’écran de calcul
+
+```sh
+uv run uvicorn knitproof.web.server:app
+```
+
+La page s’ouvre sur `http://127.0.0.1:8000`. Elle pose cinq questions et propose le reste du modèle, que l’on peut changer ; le calcul est celui de `knitproof calc` ([ADR 0041](adr/0041-ecran-de-calcul-en-html-pour-la-v1.md)). Elle marche sans JavaScript, ne charge rien d’un autre site et n’enregistre aucune réponse.
+
+- Sans rangs saisis, un échantillon de 20 à 24 mailles pour 10 cm reçoit les 30 rangs pour 10 cm de DROPS Children 49-25, signalés « Rangs estimés ». Hors de cette plage, la page donne le montage et demande les rangs.
+- Des aiguilles droites donnent un bonnet à plat : lisières comprises dans le montage, corps fini par un rang envers, couture.
+- L’étape « Calotte » place les marqueurs et les deux diminutions en miroir, résume leur rythme, explique les points dans un glossaire et déplie le détail rang par rang, tel que le moteur le donne ([ADR 0019](adr/0019-calotte-du-bonnet.md), [ADR 0042](adr/0042-diminutions-en-miroir.md)).
+- Le tour de tête et les hauteurs s’écrivent en cm, à la virgule ou au point, avec une décimale au plus.
+
+`tests/test_web_browser.py` ouvre la page dans un vrai navigateur : clavier, axe-core, largeur de 320 px, texte à 200 %, taille des cibles. Il utilise le Chrome installé, ou le navigateur que désigne `KNITPROOF_BROWSER` (chemin de l’exécutable). Sans navigateur, ces tests sont sautés en local et échouent en CI.
+
 ## Vérifier un patron YAML
 
 La commande `knitproof verify` vérifie les comptes de mailles d’un fichier au format décrit dans [`docs/architecture.md`](architecture.md), section 9. Un patron réel se range dans `local-patterns/`, que git ignore : il ne quitte pas votre machine et aucun test de la CI ne le lit.
@@ -158,7 +173,7 @@ Lire le résultat :
 
 Limites :
 
-- Seules `work`, `k2tog`, `m1` et `repeat` sont prises en charge ; les diminutions des patrons synthétiques sont toutes écrites en `k2tog`. Un fichier qui emploie une autre opération est rejeté, et ce rejet ne prouve pas une erreur de calcul.
+- Seules `work`, `k2tog`, `ssk`, `m1` et `repeat` sont prises en charge ; les diminutions des patrons synthétiques sont toutes écrites en `k2tog`. Un fichier qui emploie une autre opération est rejeté, et ce rejet ne prouve pas une erreur de calcul.
 - Le multiple du point (côtes 2/2…) n’est pas vérifié : la commande et le test comptent les mailles, ils ne contrôlent pas le montage. `knitproof calc` calcule et contrôle le montage d’un seul point (multiple et reste saisi), au plus proche, en dessous en cas d’égalité ; `knitproof verify` ne le vérifie pas. Le rang d’ajustement entre bord et corps (ADR 0025) n’est exposé par aucune commande.
 - Les tailles d’aiguilles de deux systèmes (US, UK, japonais, mm) ne sont pas converties : le moteur avertit qu’il ne peut pas les comparer, sauf si leur taille en mm est connue des deux côtés (écrite en mm, ou saisie à côté d’une autre notation). `knitproof calc` signale la différence entre l’échantillon et le projet (`swatch_needle_mismatch`) ; `verify` ne compare pas les aiguilles.
 - Après un `repeat_not_fitting`, les comptes annoncés suivants ne sont pas comparés ([ADR 0013](adr/0013-format-yaml-fige-et-poursuite-sur-le-compte-calcule.md)).

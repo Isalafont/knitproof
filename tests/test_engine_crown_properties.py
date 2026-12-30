@@ -1,4 +1,4 @@
-"""Propriétés de la calotte en rond (CLA-68, ADR 0019)."""
+"""Propriétés de la calotte en rond (CLA-68, CLA-209, ADR 0019 et 0042)."""
 
 import datetime
 
@@ -6,7 +6,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from knitproof.domain.construction import CrownRule
-from knitproof.domain.pattern import Pattern, Repeat, Round, Stitch, Work
+from knitproof.domain.pattern import Op, Pattern, Repeat, Round, Stitch, Work
 from knitproof.domain.provenance import SourceKind
 from knitproof.engine.crown import crown_plan
 from knitproof.engine.verification import verify
@@ -42,16 +42,30 @@ def test_the_last_round_leaves_8_to_12_stitches(stitches: int) -> None:
 
 
 @given(stitches=STITCHES)
-def test_the_remainder_is_spread_by_the_formula_of_rule_2(stitches: int) -> None:
+def test_the_remainder_is_spread_by_the_formula_on_the_quarters(stitches: int) -> None:
     crown = crown_plan(stitches, RULE)
     count = stitches
     for round_ in crown.rounds[:-1]:
         if Stitch.K2TOG in _kinds(round_):
             expected = [
-                count // 8 + (i + 1) * (count % 8) // 8 - i * (count % 8) // 8 for i in range(8)
+                count // 4 + (i + 1) * (count % 4) // 4 - i * (count % 4) // 4 for i in range(4)
             ]
-            assert _sections(round_) == expected
+            assert [sum(op.consumes for op in quarter) for quarter in _quarters(round_)] == expected
             count -= 8
+
+
+@given(stitches=STITCHES, flat=st.booleans())
+def test_each_line_keeps_2_stitches_between_mirrored_decreases(stitches: int, flat: bool) -> None:
+    """Chaque quart s’ouvre par « 1 m, ssk » et se ferme par « k2tog, 1 m » (ADR 0042)."""
+    crown = crown_plan(stitches, RULE, flat=flat)
+    for round_ in crown.rounds[:-1]:
+        if round_.stated_count is None:
+            continue
+        quarters = _quarters(round_)
+        assert len(quarters) == 4
+        for quarter in quarters:
+            assert quarter[:2] == (Work(work=1), Stitch.SSK)
+            assert quarter[-2:] == (Stitch.K2TOG, Work(work=1))
 
 
 @given(stitches=STITCHES)
@@ -71,20 +85,11 @@ def _kinds(round_: Round) -> set[object]:
     return kinds
 
 
-def _sections(round_: Round) -> list[int]:
-    """Taille de chaque section : mailles tricotées avant le `k2tog`, plus ses deux."""
-    flat: list[object] = []
-    for op in round_.ops:
-        if isinstance(op, Repeat):
-            flat.extend(list(op.repeat.body) * op.repeat.times)
-        else:
-            flat.append(op)
-    sizes: list[int] = []
-    worked = 0
-    for item in flat:
-        if isinstance(item, Work):
-            worked += item.work
-        else:
-            sizes.append(worked + 2)
-            worked = 0
-    return sizes
+def _quarters(round_: Round) -> list[tuple[Op, ...]]:
+    """Les quarts du rang, chacun déplié ; les lisières restent hors des répétitions."""
+    return [
+        op.repeat.body
+        for op in round_.ops
+        if isinstance(op, Repeat)
+        for _ in range(op.repeat.times)
+    ]

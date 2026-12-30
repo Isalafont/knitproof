@@ -1,0 +1,14 @@
+schema_version: 1
+decided_in: docs/adr/0041-ecran-de-calcul-en-html-pour-la-v1.md
+entries:
+  - id: bonnet-a-revers
+    brim_height:
+      value: "5"
+      unit: cm
+    folded_brim: true
+    edge: rib_2x2
+    needle_kind: double_pointed
+    source:
+      kind: person_decision
+      reference: "Décision d’Isabelle, 27/12/2026 (ADR 0041) : revers de 5 cm, côtes 2/2 et aiguilles double pointe, proposés et modifiables"
+      read_on: 2026-12-27

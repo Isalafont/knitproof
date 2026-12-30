@@ -96,4 +96,5 @@ Ce que ruff et mypy ne vérifient pas :
 - Apostrophe typographique (’) et guillemets français (« ») dans tout texte.
 - Commits courts, à l’impératif, 72 caractères maximum.
 - Décisions structurantes : un ADR dans `docs/adr/`.
+- Une PR qui change un écran montre ses captures, au format téléphone, dans sa description (décision d’Isabelle, 27/12/2026).
 - Chaque PR met à jour le README et `docs/` quand elle change un comportement, une commande, une installation, un process ou une décision. Une doc en retard sur le code est un bug.
